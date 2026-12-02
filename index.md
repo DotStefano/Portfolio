@@ -23,7 +23,7 @@ I connect wet-lab experimentation with computational analysis to deliver rigorou
 
 ## Biostatistics case studies
 
-Two methodological analyses in colorectal cancer, each fully reproducible in R and Quarto. Reports are in Spanish; summaries and code documentation are in English.
+Two methodological analyses in colorectal cancer, each fully reproducible in R and Quarto. Full reports are available in English and Spanish.
 
 ### External validation of a prognostic model and the effect of censoring
 
@@ -42,7 +42,7 @@ A Cox model for overall survival in metastatic colorectal cancer, developed in t
   <figcaption>Calibration at 52 weeks (left) and concordance under increasing censoring (right). Click to open the full report.</figcaption>
 </figure>
 
-[Full report]({{ '/projects/mcrc-external-validation/' | relative_url }}) · [Code on GitHub](https://github.com/DotStefano/crc-external-validation-censoring)
+[Full report (Spanish; English version coming soon)]({{ '/projects/mcrc-external-validation/' | relative_url }}) · [Code on GitHub](https://github.com/DotStefano/crc-external-validation-censoring)
 
 <small>This publication is based on research using information obtained from www.projectdatasphere.org, which is maintained by Project Data Sphere. Neither Project Data Sphere nor the owner(s) of any information from the web site have contributed to, approved or are in any way responsible for the contents of this publication. Data: Amgen, NCT00364013, [doi:10.34949/1m76-9m69](https://doi.org/10.34949/1m76-9m69); Sanofi, NCT00272051, [doi:10.34949/f89v-3y46](https://doi.org/10.34949/f89v-3y46).</small>
 
@@ -63,7 +63,7 @@ One recurrence signature for stage II–III colorectal cancer, built from three 
   <figcaption>The same signature, naive vs rigorous (left), and AUC by evaluation approach (right). Click to open the full report with all figures.</figcaption>
 </figure>
 
-[Full report]({{ '/projects/crc-gene-signature/' | relative_url }}) · [Code on GitHub](https://github.com/DotStefano/colorectal-gene-signature-validation-pitfalls)
+[Full report]({{ '/projects/crc-gene-signature/' | relative_url }}) · [Versión en español]({{ '/projects/crc-gene-signature/es.html' | relative_url }}) · [Code on GitHub](https://github.com/DotStefano/colorectal-gene-signature-validation-pitfalls)
 
 ## Projects
 
