@@ -21,6 +21,50 @@ I connect wet-lab experimentation with computational analysis to deliver rigorou
 - **Master in Medical Sciences.** Cellular and molecular biology: PCR and RT-PCR, protein expression and purification. Data analysis and visualization in R and Python.
 - **Doctoral researcher.** Dr. sc. hum. at Heidelberg University, focused on metallomics and genomics for gallbladder cancer prediction, combining laboratory work with statistical analysis.
 
+## Biostatistics case studies
+
+Two methodological analyses in colorectal cancer, each fully reproducible in R and Quarto. Reports are in Spanish; summaries and code documentation are in English.
+
+### External validation of a prognostic model and the effect of censoring
+
+<span class="tags">Survival analysis · Prediction models · Simulation · R</span>
+
+A Cox model for overall survival in metastatic colorectal cancer, developed in the control arm of one Phase III trial (PRIME) and validated in another (XENOX), with patient-level data from Project Data Sphere. A simulation of artificial censoring then measures how much Harrell's C, Uno's C and the IPCW Brier score move with the amount and mechanism of censoring.
+
+- Discrimination transported well (C ≈ 0.65), but predictions were too extreme (calibration slope 0.73); bootstrap shrinkage anticipated it and raised the slope to 0.93.
+- Censoring shifted the metrics by 0.01–0.02, as much as the model's own optimism; modelling censoring removed ~75 % of the Brier bias.
+
+<figure class="preview duo">
+  <a href="{{ '/projects/mcrc-external-validation/' | relative_url }}" target="_blank" rel="noopener">
+    <img src="{{ '/images/projects/mcrc-calibration.png' | relative_url }}" alt="Calibration plot at 52 weeks in the external validation trial" loading="lazy">
+    <img src="{{ '/images/projects/mcrc-censoring.png' | relative_url }}" alt="Concordance versus proportion censored under two censoring mechanisms" loading="lazy">
+  </a>
+  <figcaption>Calibration at 52 weeks (left) and concordance under increasing censoring (right). Click to open the full report.</figcaption>
+</figure>
+
+[Full report]({{ '/projects/mcrc-external-validation/' | relative_url }}) · [Code on GitHub](https://github.com/DotStefano/crc-external-validation-censoring)
+
+<small>This publication is based on research using information obtained from www.projectdatasphere.org, which is maintained by Project Data Sphere. Neither Project Data Sphere nor the owner(s) of any information from the web site have contributed to, approved or are in any way responsible for the contents of this publication. Data: Amgen, NCT00364013, [doi:10.34949/1m76-9m69](https://doi.org/10.34949/1m76-9m69); Sanofi, NCT00272051, [doi:10.34949/f89v-3y46](https://doi.org/10.34949/f89v-3y46).</small>
+
+### Why prognostic gene signatures fail to replicate
+
+<span class="tags">Gene expression · limma · LASSO · Validation design · R</span>
+
+One recurrence signature for stage II–III colorectal cancer, built from three public GEO cohorts (757 patients) and evaluated twice: with shortcuts common in the literature, and with a strict, pre-specified pipeline (nested cross-validation, external validation, pre-set cut-point, comparison with stage, random-signature null).
+
+- The naive evaluation looked publishable: AUC 0.78 and a Kaplan-Meier with HR 3.8, p = 4 × 10⁻¹³.
+- Evaluated correctly, external AUC was 0.49, worse than most random 50-gene signatures, with no added value over stage. Leakage in gene selection alone cost 0.14 AUC.
+
+<figure class="preview duo">
+  <a href="{{ '/projects/crc-gene-signature/' | relative_url }}" target="_blank" rel="noopener">
+    <img src="{{ '/images/projects/signature-km.png' | relative_url }}" alt="Kaplan-Meier curves for the same signature evaluated naively and rigorously" loading="lazy">
+    <img src="{{ '/images/projects/signature-auc.png' | relative_url }}" alt="AUC by evaluation approach compared with random signatures" loading="lazy">
+  </a>
+  <figcaption>The same signature, naive vs rigorous (left), and AUC by evaluation approach (right). Click to open the full report with all figures.</figcaption>
+</figure>
+
+[Full report]({{ '/projects/crc-gene-signature/' | relative_url }}) · [Code on GitHub](https://github.com/DotStefano/colorectal-gene-signature-validation-pitfalls)
+
 ## Projects
 
 A selection of ongoing and past initiatives where I applied biology, statistics and reproducible tooling.

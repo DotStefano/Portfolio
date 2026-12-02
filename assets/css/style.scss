@@ -93,3 +93,20 @@ header img { width: 170px; height: 170px; object-fit: cover; }
   margin-bottom: 14px;
 }
 .affiliations img { height: 48px; width: auto; max-width: 130px; object-fit: contain; flex: none; }
+
+/* Case studies */
+.tags {
+  display: inline-block;
+  font-size: 0.8em;
+  color: #1d5f8f;
+  background: #f1f5f8;
+  border-radius: 4px;
+  padding: 2px 8px;
+  margin-bottom: 4px;
+}
+.preview.duo a { display: flex; gap: 8px; align-items: flex-start; }
+.preview.duo img { width: calc(50% - 4px); }
+@media (max-width: 600px) {
+  .preview.duo a { flex-direction: column; }
+  .preview.duo img { width: 100%; }
+}
