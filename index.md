@@ -65,6 +65,26 @@ One recurrence signature for stage II–III colorectal cancer, built from three 
 
 [Full report]({{ '/projects/crc-gene-signature/' | relative_url }}) · [Versión en español]({{ '/projects/crc-gene-signature/es.html' | relative_url }}) · [Code on GitHub](https://github.com/DotStefano/colorectal-gene-signature-validation-pitfalls)
 
+## Tools
+
+### PanelPress: multi-panel figures at journal size
+
+<span class="tags">JavaScript · Scientific figures · Open source · Web app</span>
+
+A browser tool to assemble multi-panel scientific figures at the exact width and height a journal asks for (Nature, Cell, Science, PLOS, Elsevier). Plots are dropped in from a folder and laid out with A, B, C labels, legends and journal-ready fonts. It checks that every panel stays sharp in print and exports to PNG, PDF, TIFF, PowerPoint or LaTeX. It runs entirely in the browser, so images never leave the computer, and it also works offline.
+
+- Panel layouts from templates, equal grids for microscopy-style comparisons, or free placement with alignment guides.
+- A quality check that reports each panel's real resolution at print size, minimum text size and a colour-blindness preview.
+
+<figure class="preview">
+  <a href="https://dotstefano.github.io/Panelpress/" target="_blank" rel="noopener">
+    <img src="{{ '/images/projects/panelpress.png' | relative_url }}" alt="PanelPress interface with a three-panel figure at Nature's two-column width" loading="lazy">
+  </a>
+  <figcaption>The PanelPress interface. Click to open the app.</figcaption>
+</figure>
+
+[Open the app](https://dotstefano.github.io/Panelpress/) · [Code on GitHub](https://github.com/DotStefano/Panelpress)
+
 ## Projects
 
 A selection of ongoing and past initiatives where I applied biology, statistics and reproducible tooling.
