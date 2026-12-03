@@ -85,6 +85,24 @@ A browser tool to assemble multi-panel scientific figures at the exact width and
 
 [Open the app](https://dotstefano.github.io/Panelpress/) · [Code on GitHub](https://github.com/DotStefano/Panelpress)
 
+### Refspider: clickable citations in academic PDFs
+
+<span class="tags">Python · PyMuPDF · Desktop app · Open source</span>
+
+A desktop app that turns the citations, figure mentions and table mentions of an academic PDF into clickable links. It creates a copy of the document in which each citation jumps to its entry in the reference list, and each mention of a figure or table jumps to its caption.
+
+- Handles citations in brackets, parentheses or superscript.
+- Runs on the user's own computer, so documents are never uploaded. Available for macOS, Windows and Linux; the interface is in Spanish.
+
+<figure class="preview">
+  <a href="https://github.com/DotStefano/Refspider" target="_blank" rel="noopener">
+    <img src="{{ '/images/projects/refspider.png' | relative_url }}" alt="Refspider landing page with its spider logo and download buttons" loading="lazy">
+  </a>
+  <figcaption>The Refspider landing page. Click to see the project.</figcaption>
+</figure>
+
+[Download](https://github.com/DotStefano/Refspider/releases/latest) · [Code on GitHub](https://github.com/DotStefano/Refspider)
+
 ### Blobby: a bot that posts about R and biostatistics
 
 <span class="tags">Python · R · GitHub Actions · Generative AI · Data visualization</span>
