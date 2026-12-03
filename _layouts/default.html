@@ -31,6 +31,13 @@
           {% if site.social.linkedin %}<a href="{{ site.social.linkedin }}" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>{% endif %}
         </nav>
 
+        {% if site.blobby.x %}
+        <nav class="social bot" aria-label="Blobby, the bot">
+          <span>Blobby, my R bot</span>
+          <a href="{{ site.blobby.x }}" target="_blank" rel="noopener" aria-label="Blobby on X" title="Blobby on X"><i class="fa-brands fa-x-twitter"></i></a>
+        </nav>
+        {% endif %}
+
         {% if site.interests %}
         <aside class="interests">
           <h2>Main interests</h2>

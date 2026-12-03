@@ -85,6 +85,25 @@ A browser tool to assemble multi-panel scientific figures at the exact width and
 
 [Open the app](https://dotstefano.github.io/Panelpress/) · [Code on GitHub](https://github.com/DotStefano/Panelpress)
 
+### Blobby: a bot that posts about R and biostatistics
+
+<span class="tags">Python · R · GitHub Actions · Generative AI · Data visualization</span>
+
+An automated account that publishes one item a day on R, data visualization or biostatistics: R tips, chart comparisons, colour-blind-safe palettes, books and papers. Python runs it on GitHub Actions, an AI model writes the text, and each post waits in a queue so it can be reviewed before going out.
+
+- Side-by-side R comparisons are executed before posting; the AI code runs in an isolated job with no access to secrets or the repository.
+- Chart figures are drawn in Python from simulated data, and palettes are previewed under simulated colour-vision deficiency.
+
+<figure class="preview duo">
+  <a href="https://x.com/BlobbyRstats" target="_blank" rel="noopener">
+    <img src="{{ '/images/projects/blobby-raincloud.png' | relative_url }}" alt="Cartoon comparison of a bar chart and a raincloud plot for the same two groups" loading="lazy">
+    <img src="{{ '/images/projects/blobby-heatmap.png' | relative_url }}" alt="Cartoon comparison of a correlation table and the same values as a heatmap" loading="lazy">
+  </a>
+  <figcaption>Two of the chart comparisons. Click to visit Blobby on X.</figcaption>
+</figure>
+
+[Follow Blobby on X](https://x.com/BlobbyRstats)
+
 ## Projects
 
 A selection of ongoing and past initiatives where I applied biology, statistics and reproducible tooling.

@@ -17,6 +17,10 @@ social:
   scholar: ""    # add your Google Scholar profile URL
   linkedin: https://www.linkedin.com/in/simonettimacaya/
 
+# Accounts of Blobby, the R and biostatistics bot
+blobby:
+  x: https://x.com/BlobbyRstats
+
 interests:
   - Gallbladder cancer risk prediction
   - Metallomics and trace metals in cancer
