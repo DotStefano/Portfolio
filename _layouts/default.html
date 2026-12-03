@@ -35,6 +35,7 @@
         <nav class="social bot" aria-label="Blobby, the bot">
           <span>Blobby, my R bot</span>
           <a href="{{ site.blobby.x }}" target="_blank" rel="noopener" aria-label="Blobby on X" title="Blobby on X"><i class="fa-brands fa-x-twitter"></i></a>
+          {% if site.blobby.bluesky %}<a href="{{ site.blobby.bluesky }}" target="_blank" rel="noopener" aria-label="Blobby on Bluesky" title="Blobby on Bluesky"><i class="fa-brands fa-bluesky"></i></a>{% endif %}
         </nav>
         {% endif %}
 

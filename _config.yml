@@ -20,6 +20,7 @@ social:
 # Accounts of Blobby, the R and biostatistics bot
 blobby:
   x: https://x.com/BlobbyRstats
+  bluesky: https://bsky.app/profile/blobbyrstats.bsky.social
 
 interests:
   - Gallbladder cancer risk prediction

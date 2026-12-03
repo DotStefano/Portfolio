@@ -102,7 +102,7 @@ An automated account that publishes one item a day on R, data visualization or b
   <figcaption>Two of the chart comparisons. Click to visit Blobby on X.</figcaption>
 </figure>
 
-[Follow Blobby on X](https://x.com/BlobbyRstats)
+[Follow Blobby on X](https://x.com/BlobbyRstats) · [Bluesky](https://bsky.app/profile/blobbyrstats.bsky.social)
 
 ## Projects
 
