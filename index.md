@@ -67,6 +67,24 @@ One recurrence signature for stage II–III colorectal cancer, built from three 
 
 ## Tools
 
+### Gallium: literature maps from keywords
+
+<span class="tags">JavaScript · Literature review · Network visualization · Web app</span>
+
+A browser tool to explore a research field as a network of papers. A keyword search, a DOI, a PMID or a dropped PDF builds the map live from PubMed, either grouped by shared topics (MeSH terms and keywords) or by citation similarity to one paper, with data from iCite, Crossref and OpenCitations. It needs no server or account, and a dropped PDF is read in the browser.
+
+- Topic clusters with editable names and styles, reading of abstracts, links that can be cut to remove terms, and RIS or CSV export.
+- Publication-ready export to PNG, PDF or PowerPoint, with a topic legend, figure caption and panel label.
+
+<figure class="preview">
+  <a href="https://dotstefano.github.io/Gallium/" target="_blank" rel="noopener">
+    <img src="{{ '/images/projects/gallium.jpg' | relative_url }}" alt="Gallium showing a topic network of 100 papers on gallbladder cancer and gallstones" loading="lazy">
+  </a>
+  <figcaption>A map of the literature on gallbladder cancer and gallstones. Click to open the app.</figcaption>
+</figure>
+
+[Open the app](https://dotstefano.github.io/Gallium/) · [Code on GitHub](https://github.com/DotStefano/Gallium)
+
 ### PanelPress: multi-panel figures at journal size
 
 <span class="tags">JavaScript · Scientific figures · Open source · Web app</span>
