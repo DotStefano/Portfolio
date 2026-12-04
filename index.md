@@ -105,6 +105,24 @@ A browser tool to assemble multi-panel scientific figures at the exact width and
 
 [Open the app](https://dotstefano.github.io/Panelpress/) · [Code on GitHub](https://github.com/DotStefano/Panelpress)
 
+### Prisma-flow: PRISMA 2020 diagrams without code
+
+<span class="tags">JavaScript · Systematic reviews · LaTeX · Web app</span>
+
+A browser tool to build the PRISMA 2020 flow diagram of a systematic review by editing the figure directly. Counts typed into the boxes update the totals and subtractions, a live check reports where the diagram differs from the template for new reviews, and the matching TikZ code appears below the figure. It needs no server or account.
+
+- Editable boxes, arrows and phase blocks, with an optional column for studies found by other methods.
+- LaTeX code as a snippet or a full document, and export to PDF with embedded fonts, SVG, PNG or PowerPoint.
+
+<figure class="preview">
+  <a href="https://dotstefano.github.io/Prisma-flow/" target="_blank" rel="noopener">
+    <img src="{{ '/images/projects/prisma-flow.png' | relative_url }}" alt="Prisma-flow editor showing a PRISMA 2020 flow diagram with example counts" loading="lazy">
+  </a>
+  <figcaption>The editor with example counts. Click to open the app.</figcaption>
+</figure>
+
+[Open the app](https://dotstefano.github.io/Prisma-flow/) · [Code on GitHub](https://github.com/DotStefano/Prisma-flow)
+
 ### Refspider: clickable citations in academic PDFs
 
 <span class="tags">Python · PyMuPDF · Desktop app · Open source</span>
