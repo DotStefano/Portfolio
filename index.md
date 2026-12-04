@@ -71,16 +71,18 @@ One recurrence signature for stage II–III colorectal cancer, built from three 
 
 <span class="tags">JavaScript · Literature review · Network visualization · Web app</span>
 
-A browser tool to explore a research field as a network of papers. A keyword search, a DOI, a PMID or a dropped PDF builds the map live from PubMed, either grouped by shared topics (MeSH terms and keywords) or by citation similarity to one paper, with data from iCite, Crossref and OpenCitations. It needs no server or account, and a dropped PDF is read in the browser.
+A browser tool to explore a research field as a network of papers. A keyword search, a DOI, a PMID or a dropped PDF builds the map live, either grouped by shared topics (MeSH terms and keywords) or by citation similarity to one paper. Papers and citations come from open sources such as PubMed, Europe PMC, OpenAlex, Semantic Scholar, Crossref, OpenCitations and iCite. It needs no server or account, and a dropped PDF is read in the browser.
 
-- Topic clusters with editable names and styles, reading of abstracts, links that can be cut to remove terms, and RIS or CSV export.
+- A collapsible list of the papers next to the map and a details panel for each one, with citation count, abstract and links to the paper.
+- Year shading and a timeline filter, prior and derivative works, and the hidden links of each paper.
+- Topic clusters with editable names and styles, links that can be cut to remove terms, and RIS or CSV export.
 - Publication-ready export to PNG, PDF or PowerPoint, with a topic legend, figure caption and panel label.
 
 <figure class="preview">
   <a href="https://dotstefano.github.io/Gallium/" target="_blank" rel="noopener">
-    <img src="{{ '/images/projects/gallium.jpg' | relative_url }}" alt="Gallium showing a topic network of 100 papers on gallbladder cancer and gallstones" loading="lazy">
+    <img src="{{ '/images/projects/gallium.jpg' | relative_url }}" alt="Gallium showing a paper list, a citation network around a review on gallbladder cancer and the details of that paper" loading="lazy">
   </a>
-  <figcaption>A map of the literature on gallbladder cancer and gallstones. Click to open the app.</figcaption>
+  <figcaption>A citation map around a review on gallbladder cancer, with the paper list and details. Click to open the app.</figcaption>
 </figure>
 
 [Open the app](https://dotstefano.github.io/Gallium/) · [Code on GitHub](https://github.com/DotStefano/Gallium)
