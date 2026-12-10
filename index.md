@@ -123,6 +123,25 @@ A browser tool to build the PRISMA 2020 flow diagram of a systematic review by e
 
 [Open the app](https://dotstefano.github.io/Prisma-flow/) · [Code on GitHub](https://github.com/DotStefano/Prisma-flow)
 
+### Emerald: a research project's folders as a tree
+
+<span class="tags">JavaScript · d3 · Google Drive API · WebDAV · Web app</span>
+
+A browser tool that draws a whole folder, with all its subfolders, as one interactive tree. Clicking a folder shows what is inside, and clicking a file opens it in place. It reads Google Drive, a WebDAV server such as Nextcloud, ownCloud, Seafile or Synology, or a folder on the computer; Dropbox and OneDrive work once their app keys are set. It has no server of its own: files go straight from the cloud or the disk to the browser.
+
+- Built-in readers for the files of a research project: PDF, R Markdown and Quarto chunk by chunk, R scripts, Sweave, Jupyter notebooks, BibTeX, Excel and CSV, Markdown and images.
+- Statuses (draft, in review, submitted…), tags, groups, deadlines, favorites and sticky notes, saved with the folder so they look the same on any computer.
+- Several folders in tabs, colour themes, a minimap, keyboard navigation, copy-path buttons and PNG or SVG export of the tree.
+
+<figure class="preview">
+  <a href="https://dotstefano.github.io/Emerald/" target="_blank" rel="noopener">
+    <img src="{{ '/images/projects/emerald.png' | relative_url }}" alt="Emerald showing a doctorate folder as a tree on a green canvas, with the contents of one folder open and a second tab" loading="lazy">
+  </a>
+  <figcaption>A doctorate folder as a tree, with one folder's contents open. Click to open the app.</figcaption>
+</figure>
+
+[Open the app](https://dotstefano.github.io/Emerald/) · [Code on GitHub](https://github.com/DotStefano/Emerald)
+
 ### Refspider: clickable citations in academic PDFs
 
 <span class="tags">Python · PyMuPDF · Desktop app · Open source</span>
