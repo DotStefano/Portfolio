@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From gallstones to gallbladder cancer: a stage-wise bulk RNA-seq analysis</title>
+<meta name="claude:search" content="Report of a bulk RNA-seq analysis following the gallbladder from normal tissue and cholecystitis to early and advanced cancer. Covers design, QC, the stage trend with limma-voom, Hallmark pathways with GSEA and GSVA, sensitivity analyses and replication in three public cohorts. Vertical reading page with figures, tables and conclusions; technical report or bioinformatics portfolio project.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Plan: vertical report, light background, Archivo + JetBrains Mono, red = proliferation, orange = inflammation, blue = composition, green only for positive figures */
+:root{--bg:#FAFBFC;--card:#fff;--ink:#14181F;--mut:#5B6472;--line:#E3E7ED;--red:#B2182B;--org:#E08214;--blu:#2166AC;--grn:#1A7F4B;--chip:#F1F4F8}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1216;--card:#171B21;--ink:#E8ECF1;--mut:#9AA4B2;--line:#2A313B;--red:#E5546A;--org:#F0A04B;--blu:#6CA7E0;--grn:#4CC38A;--chip:#20262E}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Archivo,system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:0 22px}
+h1,h2,h3{line-height:1.2;letter-spacing:-.01em}h2{font-size:1.6rem;margin:0 0 .6rem}h3{font-size:1.1rem;margin:1.4rem 0 .4rem}
+.mono,code{font-family:"JetBrains Mono",monospace;font-size:.88em}p{margin:.5rem 0 1rem}a{color:var(--blu)}
+section{padding:46px 0;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:56px 0 34px}
+.kick{font-family:"JetBrains Mono",monospace;font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+header h1{font-size:clamp(1.9rem,4.2vw,2.9rem);margin:.4rem 0 .8rem;font-weight:800}
+.lede{font-size:1.15rem;color:var(--mut);max-width:760px}
+.path{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 4px;align-items:center}
+.path span{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.88rem}
+.path i{color:var(--mut);font-style:normal}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:22px;font-size:.88rem}
+nav.toc a{color:var(--mut);text-decoration:none;border-bottom:1px dotted var(--mut)}
+</style>
+<header class="wrap">
+  <div class="kick">Bulk RNA-seq project · GSE202479 + 3 validation cohorts · <a href="es.html">Versión en español</a></div>
+  <h1>From gallstones to gallbladder cancer</h1>
+  <p class="lede">How the gallbladder transcriptome changes along the sequence normal → cholecystitis with stones → early cancer → advanced cancer, and which part of that change replicates in independent cohorts.</p>
+  <div class="path"><span>Normal</span><i>→</i><span>Cholecystitis</span><i>→</i><span>Early cancer</span><i>→</i><span>Advanced cancer</span><i style="margin-left:8px">(+ adenoma, analysed separately)</i></div>
+  <nav class="toc">
+    <a href="#resumen">Summary</a><a href="#datos">Data and design</a><a href="#qc">Quality control</a><a href="#tendencia">Stage trend</a><a href="#sensibilidad">Sensitivity</a><a href="#final">Final model</a><a href="#composicion">Tissue composition</a><a href="#replicacion">Replication</a><a href="#conclusiones">Conclusions</a><a href="#metodos">Methods and code</a>
+  </nav>
+</header>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:20px 0 26px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.kpi b{display:block;font-family:"JetBrains Mono",monospace;font-size:1.9rem;font-weight:600;line-height:1.1}
+.kpi small{color:var(--mut);font-size:.86rem}
+.pos{color:var(--grn)}
+.take{background:var(--card);border-left:4px solid var(--red);border-radius:0 10px 10px 0;padding:16px 20px;font-size:1.08rem}
+</style>
+<section id="resumen"><div class="wrap">
+  <h2>Summary</h2>
+  <div class="take">The gallbladder <b style="color:var(--org)">becomes inflamed first</b> (cholecystitis). At the step to cancer, the epithelium switches on a <b style="color:var(--red)">proliferative programme</b> (E2F, G2M and MYC) that survives five sensitivity analyses and appears the same way in three external cohorts.</div>
+  <div class="kpis">
+    <div class="kpi"><b>20</b><small>discovery samples in 5 stages</small></div>
+    <div class="kpi"><b>3/3</b><small>validation cohorts with E2F and G2M up in tumour (padj ≤ 1e-12)</small></div>
+    <div class="kpi"><b class="pos">89–95%</b><small>of trend genes change in the same direction in validation</small></div>
+    <div class="kpi"><b>44 / 42</b><small>tumours / controls in the replication cohorts</small></div>
+  </div>
+</div></section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin:10px 0 18px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line)}th{background:var(--chip);font-weight:600}
+td.n,th.n{text-align:right;font-family:"JetBrains Mono",monospace}
+tr:last-child td{border-bottom:0}
+.tw{overflow-x:auto}
+.note{color:var(--mut);font-size:.9rem}
+</style>
+<section id="datos"><div class="wrap">
+  <h2>Data and design</h2>
+  <p>The discovery set is <span class="mono">GSE202479</span> (PLoS ONE 2023): bulk RNA-seq of gallbladder tissue in five stages, with raw counts for 50,868 genes. After <span class="mono">filterByExpr</span>, 23,197 genes remain.</p>
+  <div class="tw"><table>
+    <tr><th>Stage</th><th class="n">n</th><th class="n">Female</th><th class="n">Male</th><th>Samples</th></tr>
+    <tr><td>Normal</td><td class="n">3</td><td class="n">0</td><td class="n">3</td><td class="mono">N8, N10, N20</td></tr>
+    <tr><td>Cholecystitis with stones</td><td class="n">4</td><td class="n">2</td><td class="n">2</td><td class="mono">Y8, Y12, Y13, Y16</td></tr>
+    <tr><td>Adenoma</td><td class="n">3</td><td class="n">2</td><td class="n">1</td><td class="mono">T11, T24, T30</td></tr>
+    <tr><td>Early cancer</td><td class="n">5</td><td class="n">4</td><td class="n">1</td><td class="mono">T5, T12, T13, T18, T31</td></tr>
+    <tr><td>Advanced cancer</td><td class="n">5</td><td class="n">3</td><td class="n">2</td><td class="mono">T1, T19, T22, T27, T32</td></tr>
+  </table></div>
+  <p class="note">GEO does not give sex: I inferred it from chrY genes (RPS4Y1, DDX3Y, KDM5D, UTY). All three normals are male and most cancers are female, so <b>sex and stage are confounded</b>. Every model is therefore adjusted for sex.</p>
+  <h3>Models</h3>
+  <p><b>Ordinal trend:</b> limma-voom with a stage score 0–4 plus sex (<span class="mono">~ stage_score + sex</span>). The logFC is the change per stage step. <b>Contrasts:</b> inflammation (cholecystitis − normal), transformation (cancer − cholecystitis), progression (advanced − early) and adenoma − cholecystitis. <b>Pathways:</b> fgsea on the trend t-statistic (50 MSigDB Hallmarks) and per-sample GSVA. Exploratory threshold: FDR &lt; 0.10.</p>
+</div></section>
+
+<style>
+figure{margin:16px 0 22px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+figure img{width:100%;height:auto;display:block;border-radius:6px;background:#fff}
+figcaption{color:var(--mut);font-size:.9rem;padding:10px 4px 2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media (max-width:760px){.two{grid-template-columns:1fr}}
+ul.tight{margin:.3rem 0 1rem;padding-left:1.2rem}ul.tight li{margin:.25rem 0}
+</style>
+<section id="qc"><div class="wrap">
+  <h2>Quality control: PCA</h2>
+  <figure><img src="img/pca.webp" alt="PCA of the 20 discovery samples on the 2,000 most variable genes, coloured by stage and shaped by sex" loading="lazy">
+    <figcaption>PCA on the 2,000 most variable genes. PC1 (27.4%) orders samples from normal/cholecystitis (left) to tumour/adenoma (right).</figcaption></figure>
+  <ul class="tight">
+    <li><b>PC1 is the disease axis:</b> the three normals sit close together, cholecystitis next to them and tumours to the right.</li>
+    <li><b>Early and advanced cancers overlap.</b> This is why the progression contrast finds no genes.</li>
+    <li><b>Adenomas do not cluster:</b> T11 and T30 fall further out than any cancer, and T24 sits apart.</li>
+    <li><b>PC2 outliers:</b> T13 (early) and T19 (advanced, with partial loss of chrY expression). Both are examined below.</li>
+  </ul>
+</div></section>
+
+<style>
+.bars{display:grid;gap:7px;margin:10px 0 20px}
+.bar{display:grid;grid-template-columns:200px 1fr 56px;align-items:center;gap:10px;font-size:.88rem}
+.bar .t{height:14px;background:var(--chip);border-radius:4px;position:relative}
+.bar .f{position:absolute;top:0;bottom:0;border-radius:4px}
+.bar .v{font-family:"JetBrains Mono",monospace;text-align:right}
+@media (max-width:560px){.bar{grid-template-columns:130px 1fr 48px;font-size:.8rem}}
+</style>
+<section id="tendencia"><div class="wrap">
+  <h2>Stage trend</h2>
+  <p>With sex adjustment, <b>148 genes</b> change monotonically across stages (42 up, 106 down). Without adjustment there were 1,925: part of that was sex, and part became inestimable because all normals are male. Among the contrasts, adenoma − cholecystitis gives 255 genes, transformation gives 6, and inflammation and progression give none.</p>
+  <h3>Hallmarks along the trend (GSEA, NES)</h3>
+  <div class="bars" id="nesbars"></div>
+  <figure><img src="img/gsva.webp" alt="Boxplots of GSVA scores by stage for six hallmarks: bile acid, E2F, G2M, mTORC1, MYC v1 and MYC v2" loading="lazy">
+    <figcaption>Per-sample GSVA scores for the six hallmarks with the strongest trend. E2F and G2M rise steadily from cholecystitis to advanced cancer; bile-acid metabolism falls from normal tissue onwards.</figcaption></figure>
+</div></section>
+
+<section id="sensibilidad"><div class="wrap">
+  <h2>Sensitivity analyses</h2>
+  <p>I repeated the trend five times, on different subsets, to see what depends on what.</p>
+  <div class="tw"><table>
+    <tr><th>Variant</th><th class="n">n</th><th class="n">Genes FDR&lt;0.1</th><th class="n">GSVA FDR&lt;0.1</th><th class="n">NES E2F</th><th class="n">r NES vs main</th></tr>
+    <tr><td>Main (sex-adjusted)</td><td class="n">20</td><td class="n">148</td><td class="n">4</td><td class="n">3.68</td><td class="n">1.00</td></tr>
+    <tr><td>Without normals</td><td class="n">17</td><td class="n">0</td><td class="n">0</td><td class="n">3.54</td><td class="n">0.86</td></tr>
+    <tr><td>Females only, cholecystitis onwards</td><td class="n">11</td><td class="n">0</td><td class="n">0</td><td class="n">2.86</td><td class="n">0.84</td></tr>
+    <tr><td>Without T13 and T19</td><td class="n">18</td><td class="n">9</td><td class="n">0</td><td class="n">3.25</td><td class="n">0.86</td></tr>
+    <tr><td>Without adenomas</td><td class="n">17</td><td class="n">1,309</td><td class="n">9</td><td class="n">3.71</td><td class="n">0.90</td></tr>
+  </table></div>
+  <div class="two">
+    <figure><img src="img/sensitivity.webp" alt="Heatmap of NES for the top 20 hallmarks across the five analysis variants; a dot marks FDR below 0.1" loading="lazy">
+      <figcaption>NES per variant; a dot marks FDR &lt; 0.10. Ten pathways are significant in all five variants.</figcaption></figure>
+    <div>
+      <h3>What holds and what doesn't</h3>
+      <ul class="tight">
+        <li><b style="color:var(--red)">Robust:</b> E2F, MYC v1/v2, G2M, mTORC1, glycolysis, mitotic spindle, DNA repair and UPR go up in every variant. Myogenesis and bile acids go down in every variant.</li>
+        <li><b>The number of genes depends on the 3 normals</b>: without them power drops, although pathway direction holds.</li>
+        <li><b>Adenoma is not “in between”:</b> removing it raises the gene count from 148 to 1,309. This fits the biology, since most gallbladder cancers arise from dysplasia, not adenoma.</li>
+        <li><b style="color:var(--org)">The immune signal depends on normal tissue:</b> allograft rejection disappears without normals; TNF-α/NF-κB and TGF-β become stronger.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section id="final"><div class="wrap">
+  <h2>Final model: without adenomas</h2>
+  <p>Because adenoma does not behave as an intermediate stage, the final model uses normal → cholecystitis → early cancer → advanced cancer (17 samples, sex-adjusted). This leaves <b>1,309 genes</b> at FDR &lt; 0.10: <b style="color:var(--red)">468 up</b> and <b style="color:var(--blu)">841 down</b>.</p>
+  <figure><img src="img/volcano.webp" alt="Volcano plot of the stage trend: log2 fold change per stage step against minus log10 FDR; 468 genes up in red and 841 down in blue, with the top protein-coding genes labelled on each side" loading="lazy">
+    <figcaption>Volcano of the trend. Only protein-coding genes are labelled, ranked by |logFC| × significance. Left: bile function and differentiated epithelium (FGF19, UGT2B28, SLC13A1, SLC9A3, LRP2). Right: proliferation (MKI67, TOP2A, CCNB1) and invasion and biliary-cancer genes (LAMB3, KRT17, SERPINB3, IGF2BP3, MUC16/CA-125).</figcaption></figure>
+  <figure><img src="img/heatmap.webp" alt="Heatmap of the 40 protein-coding genes rising most and the 40 falling most along the trend, samples ordered by stage with adenomas last" loading="lazy">
+    <figcaption>The 40 protein-coding genes rising most and the 40 falling most, samples ordered by stage (adenomas last, outside the model). Falling genes switch off abruptly at the step to cancer; rising genes increase gradually from cholecystitis. Among adenomas, T11 already looks like a cancer and T24 keeps the normal profile.</figcaption></figure>
+  <div class="two">
+    <figure><img src="img/correlation.webp" alt="Correlation matrix between the 20 samples, ordered by stage" loading="lazy">
+      <figcaption>Sample–sample correlation. Normals and cholecystitis form a block. T18 resembles them (low tumour purity), T13 correlates with nothing (it is stroma) and T19 stands apart (dedifferentiated tumour).</figcaption></figure>
+    <figure><img src="img/trajectories.webp" alt="Expression of eight genes by stage: MKI67, TOP2A, CCNB1, BIRC5, E2F1 and CDK1 rise; DES and MYH11 fall" loading="lazy">
+      <figcaption>Trajectories of key genes. Proliferation genes rise step by step; smooth-muscle genes (DES, MYH11) fall. The two early cancers with low proliferation match the low-purity samples (T13 and T18).</figcaption></figure>
+  </div>
+</div></section>
+
+<style>
+.flag{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:14px 0}
+.flag div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:.92rem}
+.flag b{font-family:"JetBrains Mono",monospace}
+</style>
+<section id="composicion"><div class="wrap">
+  <h2>Tissue composition</h2>
+  <p>Bulk RNA-seq mixes all cell types. Using markers (epithelium, smooth muscle, fibroblasts, immune and plasma cells, hepatocytes) I checked how much of the trend is <i>composition</i> rather than change within cells. Proliferation markers rise with stage (p = 0.004) and smooth muscle falls (p = 0.046).</p>
+  <div class="flag">
+    <div><b>T13</b> · early<br>Almost no epithelium (0.2 log2CPM), high fibroblasts and macrophages. It is stroma, not epithelial tumour: a candidate for exclusion.</div>
+    <div><b>T19</b> · advanced<br>Has epithelium, but has lost biliary differentiation (CFTR, PIGR and CLDN2 very low). A genuinely dedifferentiated tumour.</div>
+    <div><b>T18</b> · early<br>High muscle and normal-level proliferation: low tumour purity.</div>
+    <div><b>Adenomas</b><br>Almost no smooth muscle (1.9–3.2 vs ~10 in normals): they are polyps, not gallbladder wall.</div>
+    <div><b>N10, N20, T27</b><br>Hepatocyte signal (liver bed or invasion). They inflate the bile-acid signal.</div>
+  </div>
+  <p class="note">Consequence: the fall in <b>myogenesis</b> and <b>bile acids</b> is reported as a change in composition (less muscular wall, less healthy epithelium and liver contamination), not as a cellular programme.</p>
+</div></section>
+
+<section id="replicacion"><div class="wrap">
+  <h2>External replication</h2>
+  <p>I tested the results in three public cohorts of tumour vs adjacent or normal tissue. None has stages, so the question is whether what rises along the trend is also higher in tumour.</p>
+  <div class="tw"><table>
+    <tr><th>Cohort</th><th>Design</th><th class="n">Prolif. tumour &gt; normal</th><th class="n">Genes same direction</th><th class="n">NES E2F</th><th class="n">NES TNF-α</th><th class="n">Global r</th></tr>
+    <tr><td class="mono">GSE139682</td><td>10 pairs · RPKM</td><td class="n">10/10 · p=0.002</td><td class="n pos">95.4%</td><td class="n">3.45</td><td class="n">−2.05</td><td class="n">0.69</td></tr>
+    <tr><td class="mono">GSE138109</td><td>20 pairs · TPM</td><td class="n">15/20 · p=0.08</td><td class="n pos">91.8%</td><td class="n">2.86</td><td class="n">−2.77</td><td class="n">0.62</td></tr>
+    <tr><td class="mono">GSE276931</td><td>14 T + 12 adj. · 2 batches · counts</td><td class="n">p=0.003</td><td class="n pos">89.4%</td><td class="n">3.23</td><td class="n">−2.46</td><td class="n">0.65</td></tr>
+  </table></div>
+  <figure><img src="img/replication.webp" alt="Three scatter plots of discovery NES against validation NES for the 50 hallmarks in each cohort; proliferation in red top right, inflammation in orange bottom right" loading="lazy">
+    <figcaption>Each point is a hallmark: NES of the discovery trend (x) against NES tumour vs normal (y). <span style="color:var(--red)">Proliferation</span> top right in all three cohorts; <span style="color:var(--org)">inflammation</span> bottom right; <span style="color:var(--blu)">composition</span> bottom left.</figcaption></figure>
+  <h3>Pathways across the four cohorts</h3>
+  <figure><img src="img/dotplot.webp" alt="Dot plot of 16 hallmarks in four columns: discovery trend and three validation cohorts; colour = NES, size = significance" loading="lazy">
+    <figcaption>Colour = NES; size = padj. <span style="color:var(--red)">Proliferation</span> (E2F, G2M, MYC v1) up in all four columns. <span style="color:var(--org)">Inflammation</span>: positive along the trend, negative in tumour vs adjacent. <span style="color:var(--blu)">Myogenesis</span> down in all four. UPR and IFN-α appear only in discovery, so they are not presented as findings.</figcaption></figure>
+  <figure><img src="img/e2f_curves.webp" alt="GSEA enrichment curves for E2F targets in the four cohorts, all peaking early in the ranking" loading="lazy">
+    <figcaption>Enrichment curve for E2F targets in the four cohorts (NES 2.86 to 3.71). In all of them the peak lies within the first few thousand genes of the ranking.</figcaption></figure>
+  <figure><img src="img/paired.webp" alt="Proliferation score in adjacent tissue and tumour from the same patient, joined by lines, in GSE139682 and GSE138109" loading="lazy">
+    <figcaption>Proliferation score (mean z of E2F + G2M genes) in each patient's tumour–adjacent pair. It rises in 10 of 10 pairs (GSE139682) and in 15 of 20 (GSE138109). In two of the pairs that fall, the “adjacent” tissue was already highly proliferative, suggesting dysplasia or tumour within the control.</figcaption></figure>
+  <h3>Replicated core</h3>
+  <p>Some genes rise along the trend and also in all three validation cohorts. Of these, the 20 below are in the leading edge of the proliferation hallmarks.</p>
+  <figure><img src="img/chord.webp" alt="Chord diagram linking 20 replicated genes to the hallmarks E2F, G2M, MYC v1, MYC v2 and mTORC1" loading="lazy">
+    <figcaption>Each chord links a gene to a hallmark it belongs to. Almost all reach E2F or G2M (MCM4, MCM7, TOP2A, CDK1, PTTG1, UBE2C, TK1); MCM4 and KPNA2 connect to four or more pathways. MYC v1 contributes chaperonins (CCT3, CCT5). HMGA1, an oncogene linked to several solid tumours, is also in the core.</figcaption></figure>
+  <ul class="tight">
+    <li><b style="color:var(--red)">Replicates:</b> E2F and G2M are up in tumour in all three cohorts (padj ≤ 1e-12). The trend genes as gene sets give NES of +3.8 to +4.2 (those rising) and −3.0 to −4.3 (those falling).</li>
+    <li><b style="color:var(--org)">Inverts:</b> IFN-γ, TNF-α/NF-κB and TGF-β rise along the trend but fall in tumour vs adjacent. Tissue adjacent to a gallbladder cancer is itself an inflamed gallbladder with stones: inflammation is early, not specific to the tumour.</li>
+    <li><b>Curation note:</b> in GEO, the GSE276931 labels are swapped. Markers (MKI67 and EPCAM high; DES and MYH11 low) confirm that “GBC” is tumour and “AT” is adjacent. The file also contains 26 samples in two batches, not the 12 listed in GEO.</li>
+  </ul>
+</div></section>
+
+<style>
+.steps{counter-reset:s;display:grid;gap:12px;margin:14px 0}
+.steps div{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px 14px 54px;position:relative}
+.steps div::before{content:counter(s);position:absolute;left:16px;top:13px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font:600 .85rem/26px "JetBrains Mono",monospace;text-align:center}
+</style>
+<section id="conclusiones"><div class="wrap">
+  <h2>Conclusions</h2>
+  <div class="steps">
+    <div><b>Inflammation is the first step.</b> Interferon and TNF-α signals appear from normal to cholecystitis and are already present in the tissue around the cancer.</div>
+    <div><b>Transformation is proliferative.</b> E2F, G2M and MYC rise from cholecystitis to advanced cancer: the only programme that survives every sensitivity analysis and all three replications.</div>
+    <div><b>Part of the signal is composition.</b> Loss of muscle and of bile function reflects which tissue enters the sample, not only changes within cells.</div>
+    <div><b>Adenoma follows another path.</b> It does not fit as an intermediate stage and is best analysed separately.</div>
+  </div>
+  <h3>Limitations</h3>
+  <ul class="tight">
+    <li>Small discovery set (3–5 per group) with sex confounded with stage. Hence an exploratory FDR of 0.10 and priority for pathways over single genes.</li>
+    <li>The validation cohorts have no stages: they replicate tumour vs non-tumour direction, not the full trend.</li>
+    <li>All cohorts are from China. Whether this extends to Andean populations, with different exposures and genetics, remains open.</li>
+    <li>No formal deconvolution: composition was estimated with markers. The next step is deconvolution with a gallbladder scRNA-seq reference.</li>
+  </ul>
+</div></section>
+
+<style>
+pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font:13px/1.55 "JetBrains Mono",monospace}
+footer{padding:30px 0 60px;color:var(--mut);font-size:.85rem;border-top:1px solid var(--line)}
+</style>
+<section id="metodos"><div class="wrap">
+  <h2>Methods and code</h2>
+  <p>R 4.5.2 on RStudio Server. Packages: limma, edgeR, GSVA 2.4.9, fgsea, msigdbr, GEOquery and circlize. Everything is downloaded from GEO and reproducible end to end. Code: <a href="https://github.com/DotStefano/gbc-stage-progression-rnaseq">github.com/DotStefano/gbc-stage-progression-rnaseq</a>.</p>
+<pre>gbc-stage-progression-rnaseq/
+├── run_all.R                   # runs everything in order
+├── R/
+│   ├── 01_stage_trend.R        # counts, QC, sex, PCA, trend, contrasts, GSEA, GSVA
+│   ├── 02_sensitivity.R        # per-sample scores, composition, 5 variants
+│   ├── 03_validation_inspect.R # metadata of the validation cohorts
+│   ├── 04_validation.R         # tumour vs normal in 3 cohorts, concordance
+│   └── 05_figures.R            # final model, replicated core, figures F1–F8
+└── results/
+    ├── 01_pca.png … 07_gsva_top_trends.png
+    ├── sensitivity/            # 01–04 + trend_*.csv
+    ├── replication/            # B–E + *_tumor_vs_normal.csv
+    └── figures/                # F1–F8 + replicated_core_genes.csv</pre>
+  <div class="tw"><table>
+    <tr><th>Step</th><th>Choice</th></tr>
+    <tr><td>Filtering and normalisation</td><td><span class="mono">filterByExpr</span> by group, TMM, voom</td></tr>
+    <tr><td>Sex</td><td>Inferred from chrY genes (mean log2CPM &gt; 2 = male); covariate in every model</td></tr>
+    <tr><td>Trend</td><td>Linear score 0–4; adenoma excluded in the final version</td></tr>
+    <tr><td>Pathways</td><td>fgsea (eps = 0) on the t-statistic; GSVA with <span class="mono">gsvaParam</span>, minSize = 15</td></tr>
+    <tr><td>Validation with RPKM/TPM</td><td>log2(x+1), genes ≥ 1 in half the samples, limma-trend paired by patient</td></tr>
+    <tr><td>Validation with counts</td><td>voom with TMM, unpaired and batch-adjusted (GSE276931)</td></tr>
+  </table></div>
+</div></section>
+
+<footer><div class="wrap">Stefano Simonetti Macaya · MSc, doctoral researcher · Public data: GSE202479, GSE139682, GSE138109, GSE276931 (NCBI GEO).</div></footer>
+
+<script>
+const nes=[["E2F_TARGETS",3.68,"r"],["MYC_TARGETS_V1",3.48,"r"],["G2M_CHECKPOINT",3.42,"r"],["MYC_TARGETS_V2",2.70,"r"],["MTORC1_SIGNALING",2.61,"g"],["INTERFERON_ALPHA",2.50,"o"],["INTERFERON_GAMMA",2.47,"o"],["GLYCOLYSIS",2.23,"g"],["MITOTIC_SPINDLE",2.19,"g"],["DNA_REPAIR",2.16,"g"],["BILE_ACID_METABOLISM",-2.19,"b"],["MYOGENESIS",-2.28,"b"]];
+const col={r:"var(--red)",o:"var(--org)",b:"var(--blu)",g:"#9AA4B2"},max=4,el=document.getElementById("nesbars");
+el.innerHTML=nes.map(([n,v,c])=>{const w=Math.abs(v)/max*50,l=v>=0?50:50-w;return `<div class="bar"><span class="mono">${n}</span><div class="t"><div style="position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--mut)"></div><div class="f" style="left:${l}%;width:${w}%;background:${col[c]}"></div></div><span class="v">${v.toFixed(2)}</span></div>`}).join("");
+</script>
+</body>
+</html>

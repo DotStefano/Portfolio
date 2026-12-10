@@ -23,7 +23,26 @@ I connect wet-lab experimentation with computational analysis to deliver rigorou
 
 ## Biostatistics case studies
 
-Two methodological analyses in colorectal cancer, each fully reproducible in R and Quarto. Full reports are available in English and Spanish.
+Three analyses, each fully reproducible in R: a transcriptomic study of gallbladder cancer progression and two methodological case studies in colorectal cancer. Full reports are available in English and Spanish.
+
+### From gallstones to gallbladder cancer: a stage-wise transcriptomic analysis
+
+<span class="tags">Bulk RNA-seq · limma-voom · GSEA · Replication · R</span>
+
+How the gallbladder transcriptome changes from normal tissue to cholecystitis with stones, early cancer and advanced cancer (GEO GSE202479), modelled as a sex-adjusted ordinal trend with limma-voom and Hallmark pathways. The result was tested in five sensitivity analyses, checked for tissue composition, and replicated in three independent tumour-vs-adjacent cohorts (44 tumours, 42 controls).
+
+- Inflammation comes first: interferon and TNF-α signalling rise at the cholecystitis stage and are already present in tissue around tumours.
+- Transformation is proliferative: E2F, G2M and MYC targets rise with stage, survive every sensitivity analysis and replicate in all three cohorts (padj ≤ 1e-12), with 89–95 % of trend genes changing in the same direction.
+
+<figure class="preview duo">
+  <a href="{{ '/projects/gbc-stage-progression/' | relative_url }}" target="_blank" rel="noopener">
+    <img src="{{ '/images/projects/gbc-dotplot.png' | relative_url }}" alt="Hallmark enrichment along the stage trend and in three validation cohorts" loading="lazy">
+    <img src="{{ '/images/projects/gbc-chord.png' | relative_url }}" alt="Chord diagram linking replicated proliferation genes to their hallmarks" loading="lazy">
+  </a>
+  <figcaption>Hallmarks in the discovery trend and three validation cohorts (left), and the replicated proliferation core (right). Click to open the full report.</figcaption>
+</figure>
+
+[Full report]({{ '/projects/gbc-stage-progression/' | relative_url }}) · [Versión en español]({{ '/projects/gbc-stage-progression/es.html' | relative_url }}) · [Code on GitHub](https://github.com/DotStefano/gbc-stage-progression-rnaseq)
 
 ### External validation of a prognostic model and the effect of censoring
 

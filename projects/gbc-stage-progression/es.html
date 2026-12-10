@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De los cálculos biliares al cáncer de vesícula: bulk RNA-seq por etapas</title>
+<meta name="claude:search" content="Informe de un análisis de bulk RNA-seq que sigue la vesícula biliar desde tejido normal y colecistitis hasta cáncer temprano y avanzado. Muestra el diseño, el control de calidad, la tendencia por etapas con limma-voom, vías Hallmark con GSEA y GSVA, análisis de sensibilidad y la replicación en tres cohortes públicas. Página de lectura vertical con figuras, tablas y conclusiones; tipo informe técnico o proyecto de portafolio en bioinformática.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Plan: informe de lectura vertical, fondo claro, Archivo + JetBrains Mono, rojo = proliferación, naranjo = inflamación, azul = composición, verde solo para cifras positivas */
+:root{--bg:#FAFBFC;--card:#fff;--ink:#14181F;--mut:#5B6472;--line:#E3E7ED;--red:#B2182B;--org:#E08214;--blu:#2166AC;--grn:#1A7F4B;--chip:#F1F4F8}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1216;--card:#171B21;--ink:#E8ECF1;--mut:#9AA4B2;--line:#2A313B;--red:#E5546A;--org:#F0A04B;--blu:#6CA7E0;--grn:#4CC38A;--chip:#20262E}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Archivo,system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:0 22px}
+h1,h2,h3{line-height:1.2;letter-spacing:-.01em}h2{font-size:1.6rem;margin:0 0 .6rem}h3{font-size:1.1rem;margin:1.4rem 0 .4rem}
+.mono,code{font-family:"JetBrains Mono",monospace;font-size:.88em}p{margin:.5rem 0 1rem}a{color:var(--blu)}
+section{padding:46px 0;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:56px 0 34px}
+.kick{font-family:"JetBrains Mono",monospace;font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+header h1{font-size:clamp(1.9rem,4.2vw,2.9rem);margin:.4rem 0 .8rem;font-weight:800}
+.lede{font-size:1.15rem;color:var(--mut);max-width:760px}
+.path{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 4px;align-items:center}
+.path span{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.88rem}
+.path i{color:var(--mut);font-style:normal}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:22px;font-size:.88rem}
+nav.toc a{color:var(--mut);text-decoration:none;border-bottom:1px dotted var(--mut)}
+</style>
+<header class="wrap">
+  <div class="kick">Proyecto de bulk RNA-seq · GSE202479 + 3 cohortes de validación · <a href="index.html">English version</a></div>
+  <h1>De los cálculos biliares al cáncer de vesícula</h1>
+  <p class="lede">Cómo cambia el transcriptoma de la vesícula biliar a lo largo de la secuencia normal → colecistitis con cálculos → cáncer temprano → cáncer avanzado, y qué parte de ese cambio se replica en cohortes independientes.</p>
+  <div class="path"><span>Normal</span><i>→</i><span>Colecistitis</span><i>→</i><span>Cáncer temprano</span><i>→</i><span>Cáncer avanzado</span><i style="margin-left:8px">(+ adenoma, analizado aparte)</i></div>
+  <nav class="toc">
+    <a href="#resumen">Resumen</a><a href="#datos">Datos y diseño</a><a href="#qc">Control de calidad</a><a href="#tendencia">Tendencia por etapas</a><a href="#sensibilidad">Sensibilidad</a><a href="#final">Modelo final</a><a href="#composicion">Composición del tejido</a><a href="#replicacion">Replicación</a><a href="#conclusiones">Conclusiones</a><a href="#metodos">Métodos y código</a>
+  </nav>
+</header>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:20px 0 26px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.kpi b{display:block;font-family:"JetBrains Mono",monospace;font-size:1.9rem;font-weight:600;line-height:1.1}
+.kpi small{color:var(--mut);font-size:.86rem}
+.pos{color:var(--grn)}
+.take{background:var(--card);border-left:4px solid var(--red);border-radius:0 10px 10px 0;padding:16px 20px;font-size:1.08rem}
+</style>
+<section id="resumen"><div class="wrap">
+  <h2>Resumen</h2>
+  <div class="take">La vesícula se <b style="color:var(--org)">inflama primero</b> (colecistitis). En el paso a cáncer, el epitelio enciende un <b style="color:var(--red)">programa proliferativo</b> (E2F, G2M y MYC) que resiste cinco análisis de sensibilidad y aparece igual en tres cohortes externas.</div>
+  <div class="kpis">
+    <div class="kpi"><b>20</b><small>muestras de descubrimiento en 5 etapas</small></div>
+    <div class="kpi"><b>3/3</b><small>cohortes de validación con E2F y G2M arriba en el tumor (padj ≤ 1e-12)</small></div>
+    <div class="kpi"><b class="pos">89–95%</b><small>de los genes de la tendencia cambian en la misma dirección en la validación</small></div>
+    <div class="kpi"><b>44 / 42</b><small>tumores / controles en las cohortes de replicación</small></div>
+  </div>
+</div></section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin:10px 0 18px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line)}th{background:var(--chip);font-weight:600}
+td.n,th.n{text-align:right;font-family:"JetBrains Mono",monospace}
+tr:last-child td{border-bottom:0}
+.tw{overflow-x:auto}
+.note{color:var(--mut);font-size:.9rem}
+</style>
+<section id="datos"><div class="wrap">
+  <h2>Datos y diseño</h2>
+  <p>El conjunto de descubrimiento es <span class="mono">GSE202479</span> (PLoS ONE 2023): bulk RNA-seq de tejido vesicular en cinco etapas, con conteos crudos de 50.868 genes. Después de <span class="mono">filterByExpr</span> quedan 23.197 genes.</p>
+  <div class="tw"><table>
+    <tr><th>Etapa</th><th class="n">n</th><th class="n">Mujeres</th><th class="n">Hombres</th><th>Muestras</th></tr>
+    <tr><td>Normal</td><td class="n">3</td><td class="n">0</td><td class="n">3</td><td class="mono">N8, N10, N20</td></tr>
+    <tr><td>Colecistitis con cálculos</td><td class="n">4</td><td class="n">2</td><td class="n">2</td><td class="mono">Y8, Y12, Y13, Y16</td></tr>
+    <tr><td>Adenoma</td><td class="n">3</td><td class="n">2</td><td class="n">1</td><td class="mono">T11, T24, T30</td></tr>
+    <tr><td>Cáncer temprano</td><td class="n">5</td><td class="n">4</td><td class="n">1</td><td class="mono">T5, T12, T13, T18, T31</td></tr>
+    <tr><td>Cáncer avanzado</td><td class="n">5</td><td class="n">3</td><td class="n">2</td><td class="mono">T1, T19, T22, T27, T32</td></tr>
+  </table></div>
+  <p class="note">GEO no trae el sexo: lo inferí de los genes del cromosoma Y (RPS4Y1, DDX3Y, KDM5D, UTY). Los tres normales son hombres y la mayoría de los cánceres son mujeres, así que <b>sexo y etapa están confundidos</b>. Por eso todos los modelos se ajustan por sexo.</p>
+  <h3>Modelos</h3>
+  <p><b>Tendencia ordinal:</b> limma-voom con un puntaje de etapa 0–4 más sexo (<span class="mono">~ stage_score + sex</span>). El logFC es el cambio por cada paso de etapa. <b>Contrastes:</b> inflamación (colecistitis − normal), transformación (cáncer − colecistitis), progresión (avanzado − temprano) y adenoma − colecistitis. <b>Vías:</b> fgsea sobre el estadístico t de la tendencia (50 Hallmarks de MSigDB) y GSVA por muestra. Umbral exploratorio: FDR &lt; 0,10.</p>
+</div></section>
+
+<style>
+figure{margin:16px 0 22px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+figure img{width:100%;height:auto;display:block;border-radius:6px;background:#fff}
+figcaption{color:var(--mut);font-size:.9rem;padding:10px 4px 2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media (max-width:760px){.two{grid-template-columns:1fr}}
+ul.tight{margin:.3rem 0 1rem;padding-left:1.2rem}ul.tight li{margin:.25rem 0}
+</style>
+<section id="qc"><div class="wrap">
+  <h2>Control de calidad: PCA</h2>
+  <figure><img src="img/pca.webp" alt="PCA de las 20 muestras de descubrimiento sobre los 2.000 genes más variables, coloreadas por etapa y con forma según sexo" loading="lazy">
+    <figcaption>PCA sobre los 2.000 genes más variables. PC1 (27,4%) ordena las muestras de normal/colecistitis (izquierda) a tumor/adenoma (derecha).</figcaption></figure>
+  <ul class="tight">
+    <li><b>PC1 es el eje de la enfermedad:</b> los tres normales están muy juntos, la colecistitis queda al lado y los tumores a la derecha.</li>
+    <li><b>Temprano y avanzado se mezclan.</b> Por eso el contraste de progresión no da genes.</li>
+    <li><b>El adenoma no forma grupo:</b> T11 y T30 caen más lejos que cualquier cáncer, y T24 queda aparte.</li>
+    <li><b>Outliers en PC2:</b> T13 (temprano) y T19 (avanzado, con pérdida parcial de expresión de genes del cromosoma Y). Los revisamos más abajo.</li>
+  </ul>
+</div></section>
+
+<style>
+.bars{display:grid;gap:7px;margin:10px 0 20px}
+.bar{display:grid;grid-template-columns:200px 1fr 56px;align-items:center;gap:10px;font-size:.88rem}
+.bar .t{height:14px;background:var(--chip);border-radius:4px;position:relative}
+.bar .f{position:absolute;top:0;bottom:0;border-radius:4px}
+.bar .v{font-family:"JetBrains Mono",monospace;text-align:right}
+@media (max-width:560px){.bar{grid-template-columns:130px 1fr 48px;font-size:.8rem}}
+</style>
+<section id="tendencia"><div class="wrap">
+  <h2>Tendencia por etapas</h2>
+  <p>Con el ajuste por sexo, <b>148 genes</b> cambian de forma monótona a lo largo de las etapas (42 suben, 106 bajan). Sin ajuste eran 1.925: una parte era sexo, y otra se volvió inestimable porque todos los normales son hombres. En los contrastes, adenoma − colecistitis da 255 genes, transformación da 6, e inflamación y progresión dan 0.</p>
+  <h3>Hallmarks a lo largo de la tendencia (GSEA, NES)</h3>
+  <div class="bars" id="nesbars"></div>
+  <figure><img src="img/gsva.webp" alt="Boxplots de puntajes GSVA por etapa para seis hallmarks: ácidos biliares, E2F, G2M, mTORC1, MYC v1 y MYC v2" loading="lazy">
+    <figcaption>Puntajes GSVA por muestra para los seis hallmarks con la tendencia más fuerte. E2F y G2M suben de forma ordenada desde la colecistitis hasta el cáncer avanzado; los ácidos biliares bajan desde el tejido normal.</figcaption></figure>
+</div></section>
+
+<section id="sensibilidad"><div class="wrap">
+  <h2>Análisis de sensibilidad</h2>
+  <p>Repetí la tendencia cinco veces, con subconjuntos distintos, para ver qué depende de qué.</p>
+  <div class="tw"><table>
+    <tr><th>Variante</th><th class="n">n</th><th class="n">Genes FDR&lt;0,1</th><th class="n">GSVA FDR&lt;0,1</th><th class="n">NES E2F</th><th class="n">r NES vs principal</th></tr>
+    <tr><td>Principal (ajustado por sexo)</td><td class="n">20</td><td class="n">148</td><td class="n">4</td><td class="n">3,68</td><td class="n">1,00</td></tr>
+    <tr><td>Sin normales</td><td class="n">17</td><td class="n">0</td><td class="n">0</td><td class="n">3,54</td><td class="n">0,86</td></tr>
+    <tr><td>Solo mujeres, de colecistitis en adelante</td><td class="n">11</td><td class="n">0</td><td class="n">0</td><td class="n">2,86</td><td class="n">0,84</td></tr>
+    <tr><td>Sin T13 ni T19</td><td class="n">18</td><td class="n">9</td><td class="n">0</td><td class="n">3,25</td><td class="n">0,86</td></tr>
+    <tr><td>Sin adenomas</td><td class="n">17</td><td class="n">1.309</td><td class="n">9</td><td class="n">3,71</td><td class="n">0,90</td></tr>
+  </table></div>
+  <div class="two">
+    <figure><img src="img/sensitivity.webp" alt="Heatmap de NES de los 20 hallmarks principales en las cinco variantes del análisis; un punto marca FDR menor a 0,1" loading="lazy">
+      <figcaption>NES por variante; el punto marca FDR &lt; 0,10. Diez vías son significativas en las cinco variantes.</figcaption></figure>
+    <div>
+      <h3>Qué aguanta y qué no</h3>
+      <ul class="tight">
+        <li><b style="color:var(--red)">Robusto:</b> E2F, MYC v1/v2, G2M, mTORC1, glucólisis, huso mitótico, reparación del ADN y UPR suben en todas las variantes. Miogénesis y ácidos biliares bajan en todas.</li>
+        <li><b>El número de genes depende de los 3 normales</b>: sin ellos se pierde potencia, aunque la dirección de las vías se mantiene.</li>
+        <li><b>El adenoma no está “en medio”:</b> al sacarlo, los genes pasan de 148 a 1.309. Calza con la biología, porque la mayoría de los cánceres de vesícula vienen de displasia, no de adenoma.</li>
+        <li><b style="color:var(--org)">Lo inmune depende del tejido normal:</b> allograft rejection desaparece sin normales; TNF-α/NF-κB y TGF-β se vuelven más fuertes.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section id="final"><div class="wrap">
+  <h2>Modelo final: sin adenomas</h2>
+  <p>Como el adenoma no se comporta como etapa intermedia, el modelo final usa normal → colecistitis → cáncer temprano → cáncer avanzado (17 muestras, ajustado por sexo). Así quedan <b>1.309 genes</b> con FDR &lt; 0,10: <b style="color:var(--red)">468 suben</b> y <b style="color:var(--blu)">841 bajan</b>.</p>
+  <figure><img src="img/volcano.webp" alt="Volcano plot de la tendencia por etapas: log2 fold change por paso de etapa frente a menos log10 FDR; 468 genes arriba en rojo y 841 abajo en azul, con los genes codificantes más destacados rotulados a cada lado" loading="lazy">
+    <figcaption>Volcano de la tendencia. Se rotulan solo genes codificantes, ordenados por |logFC| × significancia. A la izquierda, función biliar y epitelio diferenciado (FGF19, UGT2B28, SLC13A1, SLC9A3, LRP2). A la derecha, proliferación (MKI67, TOP2A, CCNB1) y genes de invasión y de cáncer biliar (LAMB3, KRT17, SERPINB3, IGF2BP3, MUC16/CA-125).</figcaption></figure>
+  <figure><img src="img/heatmap.webp" alt="Heatmap de los 40 genes codificantes que más suben y los 40 que más bajan en la tendencia, con las muestras ordenadas por etapa y los adenomas al final" loading="lazy">
+    <figcaption>Los 40 genes codificantes que más suben y los 40 que más bajan, con las muestras ordenadas por etapa (adenomas al final, fuera del modelo). Los genes que bajan se apagan de golpe al pasar a cáncer; los que suben aumentan de forma gradual desde la colecistitis. Entre los adenomas, T11 ya se parece a un cáncer y T24 conserva el perfil normal.</figcaption></figure>
+  <div class="two">
+    <figure><img src="img/correlation.webp" alt="Matriz de correlación entre las 20 muestras, ordenada por etapa" loading="lazy">
+      <figcaption>Correlación entre muestras. Normales y colecistitis forman un bloque. T18 se parece a ellos (baja pureza tumoral), T13 no se correlaciona con nada (es estroma) y T19 queda aparte (tumor desdiferenciado).</figcaption></figure>
+    <figure><img src="img/trajectories.webp" alt="Expresión de ocho genes por etapa: MKI67, TOP2A, CCNB1, BIRC5, E2F1 y CDK1 suben; DES y MYH11 bajan" loading="lazy">
+      <figcaption>Trayectorias de genes clave. Los de proliferación suben en escalera; los de músculo liso (DES, MYH11) bajan. Los dos cánceres tempranos con proliferación baja coinciden con las muestras de baja pureza (T13 y T18).</figcaption></figure>
+  </div>
+</div></section>
+
+<style>
+.flag{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:14px 0}
+.flag div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:.92rem}
+.flag b{font-family:"JetBrains Mono",monospace}
+</style>
+<section id="composicion"><div class="wrap">
+  <h2>Composición del tejido</h2>
+  <p>El bulk RNA-seq mezcla todos los tipos celulares. Con marcadores (epitelio, músculo liso, fibroblastos, células inmunes y plasmáticas, hepatocitos) revisé qué parte de la tendencia es <i>composición</i> y no cambio dentro de las células. Los marcadores de proliferación suben con la etapa (p = 0,004) y el músculo liso baja (p = 0,046).</p>
+  <div class="flag">
+    <div><b>T13</b> · temprano<br>Epitelio casi nulo (0,2 log2CPM), fibroblastos y macrófagos altos. Es estroma, no tumor epitelial: candidata a excluir.</div>
+    <div><b>T19</b> · avanzado<br>Tiene epitelio, pero perdió la diferenciación biliar (CFTR, PIGR y CLDN2 muy bajos). Es un tumor desdiferenciado real.</div>
+    <div><b>T18</b> · temprano<br>Músculo alto y proliferación de nivel normal: baja pureza tumoral.</div>
+    <div><b>Adenomas</b><br>Casi sin músculo liso (1,9–3,2 frente a ~10 en normales): son pólipos, no pared vesicular.</div>
+    <div><b>N10, N20, T27</b><br>Señal de hepatocitos (lecho hepático o invasión). Inflan la señal de ácidos biliares.</div>
+  </div>
+  <p class="note">Consecuencia: la caída de <b>miogénesis</b> y de <b>ácidos biliares</b> se reporta como cambio de composición (menos pared muscular, menos epitelio sano y contaminación hepática), no como un programa celular.</p>
+</div></section>
+
+<section id="replicacion"><div class="wrap">
+  <h2>Replicación externa</h2>
+  <p>Probé los resultados en tres cohortes públicas de tumor frente a tejido adyacente o normal. Ninguna tiene etapas, así que la pregunta es si lo que sube a lo largo de la tendencia también está más alto en el tumor.</p>
+  <div class="tw"><table>
+    <tr><th>Cohorte</th><th>Diseño</th><th class="n">Prolif. tumor &gt; normal</th><th class="n">Genes misma dirección</th><th class="n">NES E2F</th><th class="n">NES TNF-α</th><th class="n">r global</th></tr>
+    <tr><td class="mono">GSE139682</td><td>10 pares · RPKM</td><td class="n">10/10 · p=0,002</td><td class="n pos">95,4%</td><td class="n">3,45</td><td class="n">−2,05</td><td class="n">0,69</td></tr>
+    <tr><td class="mono">GSE138109</td><td>20 pares · TPM</td><td class="n">15/20 · p=0,08</td><td class="n pos">91,8%</td><td class="n">2,86</td><td class="n">−2,77</td><td class="n">0,62</td></tr>
+    <tr><td class="mono">GSE276931</td><td>14 T + 12 adyac. · 2 lotes · conteos</td><td class="n">p=0,003</td><td class="n pos">89,4%</td><td class="n">3,23</td><td class="n">−2,46</td><td class="n">0,65</td></tr>
+  </table></div>
+  <figure><img src="img/replication.webp" alt="Tres gráficos de dispersión: NES de descubrimiento contra NES de validación para los 50 hallmarks en cada cohorte; proliferación en rojo arriba a la derecha, inflamación en naranjo abajo a la derecha" loading="lazy">
+    <figcaption>Cada punto es un hallmark: NES de la tendencia de descubrimiento (eje x) frente al NES tumor vs normal (eje y). <span style="color:var(--red)">Proliferación</span> arriba a la derecha en las tres cohortes; <span style="color:var(--org)">inflamación</span> abajo a la derecha; <span style="color:var(--blu)">composición</span> abajo a la izquierda.</figcaption></figure>
+  <h3>Resumen de vías en las cuatro cohortes</h3>
+  <figure><img src="img/dotplot.webp" alt="Dot plot de 16 hallmarks en cuatro columnas: tendencia de descubrimiento y tres cohortes de validación; color = NES, tamaño = significancia" loading="lazy">
+    <figcaption>Color = NES; tamaño = padj. <span style="color:var(--red)">Proliferación</span> (E2F, G2M, MYC v1) arriba en las cuatro columnas. <span style="color:var(--org)">Inflamación</span>: positiva en la tendencia y negativa en tumor vs adyacente. <span style="color:var(--blu)">Miogénesis</span> abajo en las cuatro. UPR e IFN-α aparecen solo en descubrimiento, así que no se presentan como hallazgo.</figcaption></figure>
+  <figure><img src="img/e2f_curves.webp" alt="Curvas de enriquecimiento GSEA de E2F targets en las cuatro cohortes, todas con el pico al inicio del ranking" loading="lazy">
+    <figcaption>Curva de enriquecimiento de E2F targets en las cuatro cohortes (NES de 2,86 a 3,71). En todas, el pico está en los primeros miles de genes del ranking.</figcaption></figure>
+  <figure><img src="img/paired.webp" alt="Puntaje de proliferación en tejido adyacente y tumor del mismo paciente, unidos por líneas, en GSE139682 y GSE138109" loading="lazy">
+    <figcaption>Puntaje de proliferación (media z de genes E2F + G2M) en cada par paciente-tumor. Sube en 10 de 10 pares (GSE139682) y en 15 de 20 (GSE138109). En dos de los pares que bajan, el tejido “adyacente” ya era muy proliferativo, lo que sugiere displasia o tumor dentro del control.</figcaption></figure>
+  <h3>Núcleo replicado</h3>
+  <p>Hay genes que suben en la tendencia y también en las tres cohortes de validación. De ellos, estos 20 están en el leading edge de los hallmarks de proliferación.</p>
+  <figure><img src="img/chord.webp" alt="Diagrama de cuerdas que une 20 genes replicados con los hallmarks E2F, G2M, MYC v1, MYC v2 y mTORC1" loading="lazy">
+    <figcaption>Cada cuerda une un gen con un hallmark del que forma parte. Casi todos llegan a E2F o G2M (MCM4, MCM7, TOP2A, CDK1, PTTG1, UBE2C, TK1); MCM4 y KPNA2 conectan con cuatro o más vías. MYC v1 aporta chaperoninas (CCT3, CCT5). También está HMGA1, un oncogén asociado a varios tumores sólidos.</figcaption></figure>
+  <ul class="tight">
+    <li><b style="color:var(--red)">Se replica:</b> E2F y G2M están arriba en el tumor en las tres cohortes (padj ≤ 1e-12). Los genes de la tendencia, como conjunto, dan NES de +3,8 a +4,2 (los que suben) y de −3,0 a −4,3 (los que bajan).</li>
+    <li><b style="color:var(--org)">Se invierte:</b> IFN-γ, TNF-α/NF-κB y TGF-β suben en la tendencia, pero bajan en tumor vs adyacente. El tejido adyacente a un cáncer de vesícula también es una vesícula inflamada con cálculos: la inflamación es temprana, no propia del tumor.</li>
+    <li><b>Detalle de curación:</b> en GEO, las etiquetas de GSE276931 están cruzadas. Los marcadores (MKI67, EPCAM altos; DES, MYH11 bajos) confirman que “GBC” es tumor y “AT” es adyacente. Además, el archivo trae 26 muestras en dos lotes, no las 12 que lista GEO.</li>
+  </ul>
+</div></section>
+
+<style>
+.steps{counter-reset:s;display:grid;gap:12px;margin:14px 0}
+.steps div{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px 14px 54px;position:relative}
+.steps div::before{content:counter(s);position:absolute;left:16px;top:13px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font:600 .85rem/26px "JetBrains Mono",monospace;text-align:center}
+</style>
+<section id="conclusiones"><div class="wrap">
+  <h2>Conclusiones</h2>
+  <div class="steps">
+    <div><b>La inflamación es el primer paso.</b> Las señales de interferón y TNF-α aparecen de normal a colecistitis y ya están en el tejido que rodea al cáncer.</div>
+    <div><b>La transformación es proliferativa.</b> E2F, G2M y MYC suben de colecistitis a cáncer avanzado: es el único programa que resiste todos los análisis de sensibilidad y las tres replicaciones.</div>
+    <div><b>Parte de la señal es composición.</b> La pérdida de músculo y de función biliar refleja qué tejido entra en la muestra, no solo cambios dentro de las células.</div>
+    <div><b>El adenoma va por otro camino.</b> No encaja como etapa intermedia y conviene analizarlo aparte.</div>
+  </div>
+  <h3>Limitaciones</h3>
+  <ul class="tight">
+    <li>Descubrimiento pequeño (3–5 por grupo) y con sexo confundido con la etapa. Por eso se usó un FDR exploratorio de 0,10 y se priorizan las vías sobre los genes individuales.</li>
+    <li>Las cohortes de validación no tienen etapas: replican la dirección tumor vs no tumor, no la tendencia completa.</li>
+    <li>Todas las cohortes son de China. La extrapolación a poblaciones andinas, con otra exposición y otra genética, queda abierta.</li>
+    <li>Sin deconvolución formal: la composición se estimó con marcadores. El siguiente paso es deconvolucionar con una referencia de scRNA-seq de vesícula.</li>
+  </ul>
+</div></section>
+
+<style>
+pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font:13px/1.55 "JetBrains Mono",monospace}
+footer{padding:30px 0 60px;color:var(--mut);font-size:.85rem;border-top:1px solid var(--line)}
+</style>
+<section id="metodos"><div class="wrap">
+  <h2>Métodos y código</h2>
+  <p>R 4.5.2 en RStudio Server. Paquetes: limma, edgeR, GSVA 2.4.9, fgsea, msigdbr, GEOquery y circlize. Todo se descarga de GEO y es reproducible de punta a punta. Código: <a href="https://github.com/DotStefano/gbc-stage-progression-rnaseq">github.com/DotStefano/gbc-stage-progression-rnaseq</a>.</p>
+<pre>gbc-stage-progression-rnaseq/
+├── run_all.R                   # corre todo en orden
+├── R/
+│   ├── 01_stage_trend.R        # conteos, QC, sexo, PCA, tendencia, contrastes, GSEA, GSVA
+│   ├── 02_sensitivity.R        # puntajes por muestra, composición, 5 variantes
+│   ├── 03_validation_inspect.R # metadatos de las cohortes de validación
+│   ├── 04_validation.R         # tumor vs normal en 3 cohortes, concordancia
+│   └── 05_figures.R            # modelo final, núcleo replicado y figuras F1–F8
+└── results/
+    ├── 01_pca.png … 07_gsva_top_trends.png
+    ├── sensitivity/            # 01–04 + trend_*.csv
+    ├── replication/            # B–E + *_tumor_vs_normal.csv
+    └── figures/                # F1–F8 + replicated_core_genes.csv</pre>
+  <div class="tw"><table>
+    <tr><th>Paso</th><th>Decisión</th></tr>
+    <tr><td>Filtrado y normalización</td><td><span class="mono">filterByExpr</span> por grupo, TMM, voom</td></tr>
+    <tr><td>Sexo</td><td>Inferido de los genes del cromosoma Y (media log2CPM &gt; 2 = hombre); covariable en todos los modelos</td></tr>
+    <tr><td>Tendencia</td><td>Puntaje lineal 0–4; el adenoma se excluye en la versión final</td></tr>
+    <tr><td>Vías</td><td>fgsea (eps = 0) sobre el estadístico t; GSVA con <span class="mono">gsvaParam</span>, minSize = 15</td></tr>
+    <tr><td>Validación con RPKM/TPM</td><td>log2(x+1), genes ≥ 1 en la mitad de las muestras, limma-trend pareado por paciente</td></tr>
+    <tr><td>Validación con conteos</td><td>voom con TMM, no pareado y ajustado por lote (GSE276931)</td></tr>
+  </table></div>
+</div></section>
+
+<footer><div class="wrap">Stefano Simonetti Macaya · MSc, doctoral researcher · Datos públicos: GSE202479, GSE139682, GSE138109, GSE276931 (NCBI GEO).</div></footer>
+
+<script>
+const nes=[["E2F_TARGETS",3.68,"r"],["MYC_TARGETS_V1",3.48,"r"],["G2M_CHECKPOINT",3.42,"r"],["MYC_TARGETS_V2",2.70,"r"],["MTORC1_SIGNALING",2.61,"g"],["INTERFERON_ALPHA",2.50,"o"],["INTERFERON_GAMMA",2.47,"o"],["GLYCOLYSIS",2.23,"g"],["MITOTIC_SPINDLE",2.19,"g"],["DNA_REPAIR",2.16,"g"],["BILE_ACID_METABOLISM",-2.19,"b"],["MYOGENESIS",-2.28,"b"]];
+const col={r:"var(--red)",o:"var(--org)",b:"var(--blu)",g:"#9AA4B2"},max=4,el=document.getElementById("nesbars");
+el.innerHTML=nes.map(([n,v,c])=>{const w=Math.abs(v)/max*50,l=v>=0?50:50-w;return `<div class="bar"><span class="mono">${n}</span><div class="t"><div style="position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--mut)"></div><div class="f" style="left:${l}%;width:${w}%;background:${col[c]}"></div></div><span class="v">${v.toFixed(2)}</span></div>`}).join("");
+</script>
+</body>
+</html>
