@@ -34,13 +34,42 @@ How the gallbladder transcriptome changes from normal tissue to cholecystitis wi
 - Inflammation comes first: interferon and TNF-α signalling rise at the cholecystitis stage and are already present in tissue around tumours.
 - Transformation is proliferative: E2F, G2M and MYC targets rise with stage, survive every sensitivity analysis and replicate in all three cohorts (padj ≤ 1e-12), with 89–95 % of trend genes changing in the same direction.
 
-<figure class="preview duo">
-  <a href="{{ '/projects/gbc-stage-progression/' | relative_url }}" target="_blank" rel="noopener">
-    <img src="{{ '/images/projects/gbc-dotplot.png' | relative_url }}" alt="Hallmark enrichment along the stage trend and in three validation cohorts" loading="lazy">
-    <img src="{{ '/images/projects/gbc-chord.png' | relative_url }}" alt="Chord diagram linking replicated proliferation genes to their hallmarks" loading="lazy">
-  </a>
-  <figcaption>Hallmarks in the discovery trend and three validation cohorts (left), and the replicated proliferation core (right). Click to open the full report.</figcaption>
-</figure>
+<div class="carousel" aria-roledescription="carousel" aria-label="Figures from the gallbladder cancer project">
+  <div class="carousel-track">
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="1 of 8">
+      <a href="{{ '/projects/gbc-stage-progression/' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/projects/gbc-stage-progression/img/dotplot.webp' | relative_url }}" alt="Hallmark pathways in the discovery trend and three validation cohorts" loading="lazy"></a>
+      <figcaption>Hallmarks across four cohorts: proliferation up everywhere, inflammation inverted in tumour vs adjacent.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="2 of 8">
+      <a href="{{ '/projects/gbc-stage-progression/' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/projects/gbc-stage-progression/img/volcano.webp' | relative_url }}" alt="Volcano plot of the stage trend" loading="lazy"></a>
+      <figcaption>Stage trend: 468 genes up and 841 down per stage step (FDR &lt; 0.10).</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="3 of 8">
+      <a href="{{ '/projects/gbc-stage-progression/' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/projects/gbc-stage-progression/img/heatmap.webp' | relative_url }}" alt="Heatmap of the top rising and falling genes by stage" loading="lazy"></a>
+      <figcaption>Top 40 rising and 40 falling genes, samples ordered by stage.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="4 of 8">
+      <a href="{{ '/projects/gbc-stage-progression/' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/projects/gbc-stage-progression/img/trajectories.webp' | relative_url }}" alt="Expression of proliferation and smooth-muscle genes by stage" loading="lazy"></a>
+      <figcaption>Proliferation genes rise step by step; smooth-muscle genes fall.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="5 of 8">
+      <a href="{{ '/projects/gbc-stage-progression/' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/projects/gbc-stage-progression/img/correlation.webp' | relative_url }}" alt="Sample-to-sample correlation matrix" loading="lazy"></a>
+      <figcaption>Sample correlation: normals and cholecystitis form a block; outliers stand apart.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="6 of 8">
+      <a href="{{ '/projects/gbc-stage-progression/' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/projects/gbc-stage-progression/img/e2f_curves.webp' | relative_url }}" alt="GSEA running enrichment curves for E2F targets in four cohorts" loading="lazy"></a>
+      <figcaption>E2F targets enriched in all four cohorts (NES 2.86–3.71).</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="7 of 8">
+      <a href="{{ '/projects/gbc-stage-progression/' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/projects/gbc-stage-progression/img/paired.webp' | relative_url }}" alt="Proliferation score in paired tumour and adjacent tissue" loading="lazy"></a>
+      <figcaption>Proliferation higher in tumour than adjacent tissue in 10/10 and 15/20 patients.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="8 of 8">
+      <a href="{{ '/projects/gbc-stage-progression/' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/projects/gbc-stage-progression/img/chord.webp' | relative_url }}" alt="Chord diagram of replicated proliferation genes and their hallmarks" loading="lazy"></a>
+      <figcaption>Replicated core: 20 proliferation genes up in all four cohorts.</figcaption>
+    </figure>
+  </div>
+</div>
 
 [Full report]({{ '/projects/gbc-stage-progression/' | relative_url }}) · [Versión en español]({{ '/projects/gbc-stage-progression/es.html' | relative_url }}) · [Code on GitHub](https://github.com/DotStefano/gbc-stage-progression-rnaseq)
 
