@@ -82,13 +82,30 @@ A Cox model for overall survival in metastatic colorectal cancer, developed in t
 - Discrimination transported well (C ≈ 0.65), but predictions were too extreme (calibration slope 0.73); bootstrap shrinkage anticipated it and raised the slope to 0.93.
 - Censoring shifted the metrics by 0.01–0.02, as much as the model's own optimism; modelling censoring removed ~75 % of the Brier bias.
 
-<figure class="preview duo">
-  <a href="{{ '/projects/mcrc-external-validation/' | relative_url }}" target="_blank" rel="noopener">
-    <img src="{{ '/images/projects/mcrc-calibration.png' | relative_url }}" alt="Calibration plot at 52 weeks in the external validation trial" loading="lazy">
-    <img src="{{ '/images/projects/mcrc-censoring.png' | relative_url }}" alt="Concordance versus proportion censored under two censoring mechanisms" loading="lazy">
-  </a>
-  <figcaption>Calibration at 52 weeks (left) and concordance under increasing censoring (right). Click to open the full report.</figcaption>
-</figure>
+<div class="carousel" aria-roledescription="carousel" aria-label="Figures from the external validation project">
+  <div class="carousel-track">
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="1 of 5">
+      <a href="{{ '/projects/mcrc-external-validation/' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/projects/crc/mcrc-calibration.webp' | relative_url }}" alt="Calibration plot at 52 weeks in the external validation trial" loading="lazy"></a>
+      <figcaption>Calibration at 52 weeks in the validation trial: predictions too extreme at high risk.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="2 of 5">
+      <a href="{{ '/projects/mcrc-external-validation/' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/projects/crc/mcrc-censoring.webp' | relative_url }}" alt="Concordance versus proportion censored under independent and risk-dependent censoring" loading="lazy"></a>
+      <figcaption>Harrell's C and Uno's C as artificial censoring increases, under two mechanisms.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="3 of 5">
+      <a href="{{ '/projects/mcrc-external-validation/' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/projects/crc/mcrc-km.webp' | relative_url }}" alt="Kaplan-Meier overall survival in the development and validation trials" loading="lazy"></a>
+      <figcaption>Overall survival in the development (Amgen) and validation (Sanofi) trials.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="4 of 5">
+      <a href="{{ '/projects/mcrc-external-validation/' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/projects/crc/mcrc-timevarying.webp' | relative_url }}" alt="Time-varying effects of ECOG and haemoglobin" loading="lazy"></a>
+      <figcaption>Checking proportional hazards: time-varying effects of ECOG and haemoglobin.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="5 of 5">
+      <a href="{{ '/projects/mcrc-external-validation/' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/projects/crc/mcrc-excluded.webp' | relative_url }}" alt="Survival of excluded versus included patients in the validation trial" loading="lazy"></a>
+      <figcaption>Survival of patients excluded vs included in the validation trial.</figcaption>
+    </figure>
+  </div>
+</div>
 
 [Full report]({{ '/projects/mcrc-external-validation/' | relative_url }}) · [Versión en español]({{ '/projects/mcrc-external-validation/es.html' | relative_url }}) · [Code on GitHub](https://github.com/DotStefano/crc-external-validation-censoring)
 
@@ -103,13 +120,30 @@ One recurrence signature for stage II–III colorectal cancer, built from three 
 - The naive evaluation looked publishable: AUC 0.78 and a Kaplan-Meier with HR 3.8, p = 4 × 10⁻¹³.
 - Evaluated correctly, external AUC was 0.49, worse than most random 50-gene signatures, with no added value over stage. Leakage in gene selection alone cost 0.14 AUC.
 
-<figure class="preview duo">
-  <a href="{{ '/projects/crc-gene-signature/' | relative_url }}" target="_blank" rel="noopener">
-    <img src="{{ '/images/projects/signature-km.png' | relative_url }}" alt="Kaplan-Meier curves for the same signature evaluated naively and rigorously" loading="lazy">
-    <img src="{{ '/images/projects/signature-auc.png' | relative_url }}" alt="AUC by evaluation approach compared with random signatures" loading="lazy">
-  </a>
-  <figcaption>The same signature, naive vs rigorous (left), and AUC by evaluation approach (right). Click to open the full report with all figures.</figcaption>
-</figure>
+<div class="carousel" aria-roledescription="carousel" aria-label="Figures from the gene signature project">
+  <div class="carousel-track">
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="1 of 5">
+      <a href="{{ '/projects/crc-gene-signature/' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/projects/crc/signature-km.webp' | relative_url }}" alt="Kaplan-Meier curves for the same signature evaluated naively and rigorously" loading="lazy"></a>
+      <figcaption>The same signature, naive (HR 3.8) vs rigorous (HR 1.3, p = 0.15).</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="2 of 5">
+      <a href="{{ '/projects/crc-gene-signature/' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/projects/crc/signature-auc.webp' | relative_url }}" alt="AUC by evaluation approach compared with random signatures" loading="lazy"></a>
+      <figcaption>AUC by evaluation approach, against a null of random 50-gene signatures.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="3 of 5">
+      <a href="{{ '/projects/crc-gene-signature/' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/projects/crc/signature-volcano.webp' | relative_url }}" alt="Volcano plot of differential expression by relapse" loading="lazy"></a>
+      <figcaption>Differential expression by relapse within 36 months (limma, adjusted for stage).</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="4 of 5">
+      <a href="{{ '/projects/crc-gene-signature/' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/projects/crc/signature-heatmap.webp' | relative_url }}" alt="Heatmap of the top 50 genes with clinical annotations" loading="lazy"></a>
+      <figcaption>Top 50 genes with CIT subtype, MMR, stage and relapse annotations.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="5 of 5">
+      <a href="{{ '/projects/crc-gene-signature/' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/projects/crc/signature-violins.webp' | relative_url }}" alt="Violin plots of the six top genes by relapse" loading="lazy"></a>
+      <figcaption>The six top genes by relapse: real but small differences (AUC ≈ 0.6).</figcaption>
+    </figure>
+  </div>
+</div>
 
 [Full report]({{ '/projects/crc-gene-signature/' | relative_url }}) · [Versión en español]({{ '/projects/crc-gene-signature/es.html' | relative_url }}) · [Code on GitHub](https://github.com/DotStefano/colorectal-gene-signature-validation-pitfalls)
 
@@ -217,13 +251,18 @@ An automated account that publishes one item a day on R, data visualization or b
 - Side-by-side R comparisons are executed before posting; the AI code runs in an isolated job with no access to secrets or the repository.
 - Chart figures are drawn in Python from simulated data, and palettes are previewed under simulated colour-vision deficiency.
 
-<figure class="preview duo">
-  <a href="https://x.com/BlobbyRstats" target="_blank" rel="noopener">
-    <img src="{{ '/images/projects/blobby-raincloud.png' | relative_url }}" alt="Cartoon comparison of a bar chart and a raincloud plot for the same two groups" loading="lazy">
-    <img src="{{ '/images/projects/blobby-heatmap.png' | relative_url }}" alt="Cartoon comparison of a correlation table and the same values as a heatmap" loading="lazy">
-  </a>
-  <figcaption>Two of the chart comparisons. Click to visit Blobby on X.</figcaption>
-</figure>
+<div class="carousel" aria-roledescription="carousel" aria-label="Blobby chart comparisons">
+  <div class="carousel-track">
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="1 of 2">
+      <a href="https://x.com/BlobbyRstats" target="_blank" rel="noopener"><img src="{{ '/images/projects/blobby-raincloud.png' | relative_url }}" alt="Cartoon comparison of a bar chart and a raincloud plot for the same two groups" loading="lazy"></a>
+      <figcaption>Bar chart vs raincloud plot for the same two groups.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="2 of 2">
+      <a href="https://x.com/BlobbyRstats" target="_blank" rel="noopener"><img src="{{ '/images/projects/blobby-heatmap.png' | relative_url }}" alt="Cartoon comparison of a correlation table and the same values as a heatmap" loading="lazy"></a>
+      <figcaption>Correlation table vs the same values as a heatmap.</figcaption>
+    </figure>
+  </div>
+</div>
 
 [Follow Blobby on X](https://x.com/BlobbyRstats) · [Bluesky](https://bsky.app/profile/blobbyrstats.bsky.social)
 
@@ -252,38 +291,150 @@ Two Madrid-theme Beamer templates for academic presentations, built with Fira Sa
 High-contrast navy with golden accents. Includes a design reference slide and sections for Introduction, Methods, Results and Discussion.
 [GitHub](https://github.com/DotStefano/Beamer-template/tree/main/Paleta-1-Navy-Gold) · [Open in Overleaf](https://www.overleaf.com/docs?snip_uri=https://raw.githubusercontent.com/DotStefano/Beamer-template/main/Paleta-1-Navy-Gold/Paleta_1_Navy_Gold.tex)
 
-<figure class="preview">
-  <a href="{{ '/assets/pdf/Paleta_1_Navy_Gold.pdf' | relative_url }}" target="_blank" rel="noopener">
-    <img src="{{ '/images/previews/palette1-01.jpg' | relative_url }}" alt="Palette 1, Navy and Gold: title slide" loading="lazy">
-    <img src="{{ '/images/previews/palette1-02.jpg' | relative_url }}" alt="Palette 1, Navy and Gold: design reference slide" loading="lazy">
-  </a>
-  <figcaption>Preview of the first slides. Click to open the full PDF.</figcaption>
-</figure>
+<div class="carousel" aria-roledescription="carousel" aria-label="Palette 1, Navy and Gold slides">
+  <div class="carousel-track">
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="1 of 14">
+      <a href="{{ '/assets/pdf/Paleta_1_Navy_Gold.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette1-01.webp' | relative_url }}" alt="Palette 1, Navy and Gold: slide 1" loading="lazy"></a>
+      <figcaption>Slide 1 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="2 of 14">
+      <a href="{{ '/assets/pdf/Paleta_1_Navy_Gold.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette1-02.webp' | relative_url }}" alt="Palette 1, Navy and Gold: slide 2" loading="lazy"></a>
+      <figcaption>Slide 2 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="3 of 14">
+      <a href="{{ '/assets/pdf/Paleta_1_Navy_Gold.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette1-03.webp' | relative_url }}" alt="Palette 1, Navy and Gold: slide 3" loading="lazy"></a>
+      <figcaption>Slide 3 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="4 of 14">
+      <a href="{{ '/assets/pdf/Paleta_1_Navy_Gold.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette1-04.webp' | relative_url }}" alt="Palette 1, Navy and Gold: slide 4" loading="lazy"></a>
+      <figcaption>Slide 4 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="5 of 14">
+      <a href="{{ '/assets/pdf/Paleta_1_Navy_Gold.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette1-05.webp' | relative_url }}" alt="Palette 1, Navy and Gold: slide 5" loading="lazy"></a>
+      <figcaption>Slide 5 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="6 of 14">
+      <a href="{{ '/assets/pdf/Paleta_1_Navy_Gold.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette1-06.webp' | relative_url }}" alt="Palette 1, Navy and Gold: slide 6" loading="lazy"></a>
+      <figcaption>Slide 6 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="7 of 14">
+      <a href="{{ '/assets/pdf/Paleta_1_Navy_Gold.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette1-07.webp' | relative_url }}" alt="Palette 1, Navy and Gold: slide 7" loading="lazy"></a>
+      <figcaption>Slide 7 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="8 of 14">
+      <a href="{{ '/assets/pdf/Paleta_1_Navy_Gold.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette1-08.webp' | relative_url }}" alt="Palette 1, Navy and Gold: slide 8" loading="lazy"></a>
+      <figcaption>Slide 8 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="9 of 14">
+      <a href="{{ '/assets/pdf/Paleta_1_Navy_Gold.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette1-09.webp' | relative_url }}" alt="Palette 1, Navy and Gold: slide 9" loading="lazy"></a>
+      <figcaption>Slide 9 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="10 of 14">
+      <a href="{{ '/assets/pdf/Paleta_1_Navy_Gold.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette1-10.webp' | relative_url }}" alt="Palette 1, Navy and Gold: slide 10" loading="lazy"></a>
+      <figcaption>Slide 10 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="11 of 14">
+      <a href="{{ '/assets/pdf/Paleta_1_Navy_Gold.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette1-11.webp' | relative_url }}" alt="Palette 1, Navy and Gold: slide 11" loading="lazy"></a>
+      <figcaption>Slide 11 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="12 of 14">
+      <a href="{{ '/assets/pdf/Paleta_1_Navy_Gold.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette1-12.webp' | relative_url }}" alt="Palette 1, Navy and Gold: slide 12" loading="lazy"></a>
+      <figcaption>Slide 12 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="13 of 14">
+      <a href="{{ '/assets/pdf/Paleta_1_Navy_Gold.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette1-13.webp' | relative_url }}" alt="Palette 1, Navy and Gold: slide 13" loading="lazy"></a>
+      <figcaption>Slide 13 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="14 of 14">
+      <a href="{{ '/assets/pdf/Paleta_1_Navy_Gold.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette1-14.webp' | relative_url }}" alt="Palette 1, Navy and Gold: slide 14" loading="lazy"></a>
+      <figcaption>Slide 14 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+  </div>
+</div>
 
 ### Palette 2: Blue and Red
 
 Classic academic blue tones with a red accent, following the same structure as Palette 1.
 [GitHub](https://github.com/DotStefano/Beamer-template/tree/main/Paleta-2-Blue-Red) · [Open in Overleaf](https://www.overleaf.com/docs?snip_uri=https://raw.githubusercontent.com/DotStefano/Beamer-template/main/Paleta-2-Blue-Red/template_beamer_alt.tex)
 
-<figure class="preview">
-  <a href="{{ '/assets/pdf/Paleta_2_Blue_Red.pdf' | relative_url }}" target="_blank" rel="noopener">
-    <img src="{{ '/images/previews/palette2-01.jpg' | relative_url }}" alt="Palette 2, Blue and Red: title slide" loading="lazy">
-    <img src="{{ '/images/previews/palette2-02.jpg' | relative_url }}" alt="Palette 2, Blue and Red: design reference slide" loading="lazy">
-  </a>
-  <figcaption>Preview of the first slides. Click to open the full PDF.</figcaption>
-</figure>
+<div class="carousel" aria-roledescription="carousel" aria-label="Palette 2, Blue and Red slides">
+  <div class="carousel-track">
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="1 of 14">
+      <a href="{{ '/assets/pdf/Paleta_2_Blue_Red.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette2-01.webp' | relative_url }}" alt="Palette 2, Blue and Red: slide 1" loading="lazy"></a>
+      <figcaption>Slide 1 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="2 of 14">
+      <a href="{{ '/assets/pdf/Paleta_2_Blue_Red.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette2-02.webp' | relative_url }}" alt="Palette 2, Blue and Red: slide 2" loading="lazy"></a>
+      <figcaption>Slide 2 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="3 of 14">
+      <a href="{{ '/assets/pdf/Paleta_2_Blue_Red.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette2-03.webp' | relative_url }}" alt="Palette 2, Blue and Red: slide 3" loading="lazy"></a>
+      <figcaption>Slide 3 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="4 of 14">
+      <a href="{{ '/assets/pdf/Paleta_2_Blue_Red.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette2-04.webp' | relative_url }}" alt="Palette 2, Blue and Red: slide 4" loading="lazy"></a>
+      <figcaption>Slide 4 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="5 of 14">
+      <a href="{{ '/assets/pdf/Paleta_2_Blue_Red.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette2-05.webp' | relative_url }}" alt="Palette 2, Blue and Red: slide 5" loading="lazy"></a>
+      <figcaption>Slide 5 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="6 of 14">
+      <a href="{{ '/assets/pdf/Paleta_2_Blue_Red.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette2-06.webp' | relative_url }}" alt="Palette 2, Blue and Red: slide 6" loading="lazy"></a>
+      <figcaption>Slide 6 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="7 of 14">
+      <a href="{{ '/assets/pdf/Paleta_2_Blue_Red.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette2-07.webp' | relative_url }}" alt="Palette 2, Blue and Red: slide 7" loading="lazy"></a>
+      <figcaption>Slide 7 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="8 of 14">
+      <a href="{{ '/assets/pdf/Paleta_2_Blue_Red.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette2-08.webp' | relative_url }}" alt="Palette 2, Blue and Red: slide 8" loading="lazy"></a>
+      <figcaption>Slide 8 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="9 of 14">
+      <a href="{{ '/assets/pdf/Paleta_2_Blue_Red.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette2-09.webp' | relative_url }}" alt="Palette 2, Blue and Red: slide 9" loading="lazy"></a>
+      <figcaption>Slide 9 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="10 of 14">
+      <a href="{{ '/assets/pdf/Paleta_2_Blue_Red.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette2-10.webp' | relative_url }}" alt="Palette 2, Blue and Red: slide 10" loading="lazy"></a>
+      <figcaption>Slide 10 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="11 of 14">
+      <a href="{{ '/assets/pdf/Paleta_2_Blue_Red.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette2-11.webp' | relative_url }}" alt="Palette 2, Blue and Red: slide 11" loading="lazy"></a>
+      <figcaption>Slide 11 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="12 of 14">
+      <a href="{{ '/assets/pdf/Paleta_2_Blue_Red.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette2-12.webp' | relative_url }}" alt="Palette 2, Blue and Red: slide 12" loading="lazy"></a>
+      <figcaption>Slide 12 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="13 of 14">
+      <a href="{{ '/assets/pdf/Paleta_2_Blue_Red.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette2-13.webp' | relative_url }}" alt="Palette 2, Blue and Red: slide 13" loading="lazy"></a>
+      <figcaption>Slide 13 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="14 of 14">
+      <a href="{{ '/assets/pdf/Paleta_2_Blue_Red.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/palette2-14.webp' | relative_url }}" alt="Palette 2, Blue and Red: slide 14" loading="lazy"></a>
+      <figcaption>Slide 14 of 14. Click to open the full PDF.</figcaption>
+    </figure>
+  </div>
+</div>
 
 ## CV LaTeX template
 
 A minimalist, black-and-white, ATS-friendly CV template with modular sections and FontAwesome icons. Easy to adapt for academic, research or industry profiles.
 [View on GitHub](https://github.com/DotStefano/Simple-CV) · [Read in Overleaf](https://www.overleaf.com/read/ngrzswrvzptb#987500)
 
-<figure class="preview">
-  <a href="{{ '/assets/pdf/Simple_CV.pdf' | relative_url }}" target="_blank" rel="noopener">
-    <img src="{{ '/images/previews/cv-1.jpg' | relative_url }}" alt="CV LaTeX template: first page" loading="lazy">
-  </a>
-  <figcaption>Preview of the example CV. Click to open the full PDF.</figcaption>
-</figure>
+<div class="carousel" aria-roledescription="carousel" aria-label="CV template pages">
+  <div class="carousel-track">
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="1 of 2">
+      <a href="{{ '/assets/pdf/Simple_CV.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/cv-01.webp' | relative_url }}" alt="CV LaTeX template: page 1" loading="lazy"></a>
+      <figcaption>Page 1 of 2. Click to open the full PDF.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="2 of 2">
+      <a href="{{ '/assets/pdf/Simple_CV.pdf' | relative_url }}" target="_blank" rel="noopener"><img src="{{ '/images/previews/slides/cv-02.webp' | relative_url }}" alt="CV LaTeX template: page 2" loading="lazy"></a>
+      <figcaption>Page 2 of 2. Click to open the full PDF.</figcaption>
+    </figure>
+  </div>
+</div>
 
 ## Contact
 
