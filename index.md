@@ -23,7 +23,7 @@ I connect wet-lab experimentation with computational analysis to deliver rigorou
 
 ## Biostatistics case studies
 
-Three analyses, each fully reproducible in R: a transcriptomic study of gallbladder cancer progression and two methodological case studies in colorectal cancer. Full reports are available in English and Spanish.
+Four analyses, each fully reproducible in R: a transcriptomic study of gallbladder cancer progression, two methodological case studies in colorectal cancer, and a re-analysis of my own undergraduate thesis. The first three have full reports in English and Spanish.
 
 ### From gallstones to gallbladder cancer: a stage-wise transcriptomic analysis
 
@@ -146,6 +146,34 @@ One recurrence signature for stage II–III colorectal cancer, built from three 
 </div>
 
 [Full report]({{ '/projects/crc-gene-signature/' | relative_url }}) · [Versión en español]({{ '/projects/crc-gene-signature/es.html' | relative_url }}) · [Code on GitHub](https://github.com/DotStefano/colorectal-gene-signature-validation-pitfalls)
+
+### Re-analysing my own undergraduate thesis: were these HSP90 inhibitors selective?
+
+<span class="tags">Dose-response · Non-linear models · Power analysis · Data recovery · R</span>
+
+In 2020 I designed, synthesised and tested two phenylthiazolo-naphthoquinone hybrids as HSP90 inhibitors, and concluded there was no selectivity between a breast cancer line and a non-cancerous one. The conclusion was right, but it was asserted rather than tested. Six years later I recovered the data from the published figures by pixel analysis, refitted the curves with a four-parameter log-logistic model, and put a confidence interval on every claim.
+
+- The refit reproduces the published EC50 values, but the selectivity index is 0.58 (95 % CI 0.27–1.25): the compound is 1.7-fold *more* potent against the non-cancerous line, and the interval spans 1, so the direction is unresolved.
+- The study had 34 % power. It could not answer its own question, and the re-analysis also surfaced two arithmetic errors in the original characterisation.
+
+<div class="carousel" aria-roledescription="carousel" aria-label="Figures from the HSP90 re-analysis project">
+  <div class="carousel-track">
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="1 of 3">
+      <a href="https://github.com/DotStefano/hsp90-naphthoquinone-reanalysis" target="_blank" rel="noopener"><img src="{{ '/images/projects/hsp90/reanalysis.webp' | relative_url }}" alt="Refitted dose-response curves and EC50 values per replicate" loading="lazy"></a>
+      <figcaption>Refitted curves with 95 % confidence bands, and the three EC50 replicates per cell line.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="2 of 3">
+      <a href="https://github.com/DotStefano/hsp90-naphthoquinone-reanalysis" target="_blank" rel="noopener"><img src="{{ '/images/projects/hsp90/design.webp' | relative_url }}" alt="Bioisosteric replacement of the benzamide group by a phenylthiazole" loading="lazy"></a>
+      <figcaption>The design: the naphthoquinone core is kept and the benzamide replaced by a phenylthiazole.</figcaption>
+    </figure>
+    <figure class="carousel-slide" aria-roledescription="slide" aria-label="3 of 3">
+      <a href="https://github.com/DotStefano/hsp90-naphthoquinone-reanalysis" target="_blank" rel="noopener"><img src="{{ '/images/projects/hsp90/mechanism.webp' | relative_url }}" alt="HSP90 inhibition and oxidative stress as competing routes to apoptosis" loading="lazy"></a>
+      <figcaption>Why the result makes sense: ROS from the naphthoquinone redox cycle would not spare a healthy cell.</figcaption>
+    </figure>
+  </div>
+</div>
+
+[Code on GitHub](https://github.com/DotStefano/hsp90-naphthoquinone-reanalysis)
 
 ## Tools
 
